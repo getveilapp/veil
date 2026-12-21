@@ -109,12 +109,16 @@ guard.ui.backend.tour_step = 3
 assert guard.active()
 guard.ui = guard.tray = None
 
-# the practice walkthrough: three steps, then it's gone
+# the practice walkthrough: no Next button; clicking a box three times moves it on
 ed = app.Editor(image, [{"box": [2, 2, 40, 20], "label": "sensitive", "category": "email"}], coach=True)
-assert not ed.coach.next.isVisible()  # Next waits, so the step gets tried first
+assert not ed.findChildren(app.QPushButton, "coach")
 for _ in range(3):
-    ed.coach.advance()
-assert ed.coach is None
+    ed.coach.user("cycle")
+QTest.qWait(900)
+assert ed.coach.step == 1
+ed.coach.user("add")
+QTest.qWait(700)
+assert ed.coach.step == 2  # the last step ends with Keep original or Done
 ed.close()
 
 # a crashing detector is reported, not treated as "nothing found"

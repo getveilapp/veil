@@ -23,7 +23,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageGrab
-from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRect, QRectF, QSizeF, Qt, QThread, QTimer, QUrl,
+from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QThread, QTimer, QUrl,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QFontDatabase, QFontMetricsF, QIcon, QImage, QPainter,
                            QPainterPath, QPen, QPixmap)
@@ -42,7 +42,6 @@ SAVE_DIR = Path.home() / "Pictures" / "Veil"
 ARM_SECONDS = 120  # how long after the shortcut we keep waiting for the image
 POLL_MS = 300
 CLEAN_MS = 5000  # how long "No sensitive information found" stays up
-NEXT_AFTER_MS = 5000  # the walkthrough's Next button appears after this, if the step isn't done yet
 MIN_BOX = 5  # px; smaller drags are treated as stray clicks
 PNG_SMALL = [cv2.IMWRITE_PNG_COMPRESSION, 6, cv2.IMWRITE_PNG_FILTER, cv2.IMWRITE_PNG_ALL_FILTERS]
 MODES = ("none", "blur", "black")
@@ -66,8 +65,6 @@ QPushButton#done { color: #18181b; background: #f4f4f5; }
 QPushButton#done:hover { background: #ffffff; }
 QPushButton#done:pressed { background: #d4d4d8; }
 QPushButton:focus { border-color: rgba(255, 255, 255, 0.55); }
-QPushButton#coach { min-height: 32px; border: none; background: transparent; }  /* pill painted by Coach, antialiased */
-QPushButton#coach:hover { color: #ffffff; }
 """
 
 
@@ -480,56 +477,31 @@ class Editor(QWidget):
 class Coach(QWidget):
     """Marker-pen walkthrough over the editor, for the practice screenshot in the welcome tour:
     click a box, drag a new one, what the two buttons do. Clicks go through to the editor;
-    each step moves on when the user does it, or with Next."""
+    each step moves on only when the user does it, and the last ends with either button."""
 
     def __init__(self, editor, view, cancel, done):
         super().__init__(editor)
         self.view, self.cancel, self.done = view, cancel, done
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.step, self.t, self.cycles = 0, 0.0, 0
-        self.frost = None  # blurred copy of what's behind Next, so its label reads over anything
         self.pen_font = QFont("Caveat")
         self.anim = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=1300)
         self.anim.valueChanged.connect(self._tick)
-        self.next = QPushButton("Next", editor)
-        self.next.setObjectName("coach")
-        self.next.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.next.clicked.connect(self.advance)
         editor.scene.on_user = self.user
         editor.scene.changed.connect(lambda *_: self.update())
         self.setGeometry(editor.rect())
         self.raise_()
-        self.next.raise_()
-        self.next.hide()
-        self.ready = QTimer(self, singleShot=True, interval=NEXT_AFTER_MS, timeout=self.update)  # Next waits, so
-        QTimer.singleShot(450, self.start_step)  # people try the step first; it's only a way out if they're stuck
+        QTimer.singleShot(450, self.start_step)
 
     def start_step(self):
         self.t = 0.0
         self.anim.start()
-        self.ready.start()
 
     def _tick(self, v):
         self.t = v
         self.update()
 
-    def _frost(self):
-        """Blur what's under Next: shrink a grab of the screenshot, then scale it back up smoothly."""
-        if not self.next.isVisible():
-            return
-        vp = self.view.viewport()
-        r = QRect(vp.mapFrom(self.parentWidget(), self.next.pos()), self.next.size()).intersected(vp.rect())
-        if r.isEmpty():
-            self.frost = None
-            return
-        pm = vp.grab(r)
-        S, M = Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation
-        small = pm.scaled(max(1, pm.width() // 12), max(1, pm.height() // 12), S, M)
-        self.frost = (QRectF(r.translated(vp.mapTo(self.parentWidget(), QPoint(0, 0)))), small.scaled(pm.size(), S, M))
-        self.update()
-
     def user(self, kind):
-        QTimer.singleShot(0, self._frost)
         if self.step == 0 and kind == "cycle":
             self.cycles += 1
             if self.cycles < 3:  # blackout -> visible -> blur: a new line each click
@@ -540,17 +512,8 @@ class Coach(QWidget):
         elif self.step == 1 and kind == "add":
             QTimer.singleShot(500, lambda: self.step == 1 and self.advance())
 
-    def advance(self):
+    def advance(self):  # the last step ends when the user picks Keep original or Done, closing the editor
         self.step += 1
-        if self.step > 2:
-            self.parent().coach = None
-            self.next.deleteLater()
-            self.view.scene().on_user = None
-            self.deleteLater()
-            return
-        self.next.hide()
-        self.frost = None
-        self.next.setText("Got it" if self.step == 2 else "Next")
         self.start_step()
 
     # ---- layout, in this widget's coordinates
@@ -660,18 +623,6 @@ class Coach(QWidget):
             hole.addRoundedRect(h.adjusted(-8, -8, 8, 8), min(26.0, h.height() / 2 + 8), min(26.0, h.height() / 2 + 8))
             dim = dim.subtracted(hole)
         p.fillPath(dim, QColor(8, 8, 12, int(130 * min(1.0, self.t * 4))))
-        if self.frost and self.next.isVisible():
-            pill = QPainterPath()
-            pill.addRoundedRect(QRectF(self.next.geometry()), 16, 16)
-            p.save()
-            p.setClipPath(pill)
-            p.drawPixmap(self.frost[0], self.frost[1], QRectF(self.frost[1].rect()))
-            p.restore()
-        if self.next.isVisible():  # Qt's style sheets draw round borders jagged, so the pill is painted here
-            p.setPen(QPen(QColor(255, 255, 255, 115), 1))
-            p.setBrush(QColor(24, 24, 28, 140))
-            p.drawRoundedRect(QRectF(self.next.geometry()).adjusted(0.5, 0.5, -0.5, -0.5), 16, 16)
-            p.setBrush(Qt.BrushStyle.NoBrush)
 
         ink = QColor(TEXT)
         p.setFont(self.pen_font)
@@ -720,23 +671,6 @@ class Coach(QWidget):
             p.drawRoundedRect(target.adjusted(4, 4, -4, -4), 10, 10)
             p.setOpacity(1)
         p.end()
-        if not self.ready.isActive() and self.t >= 0.9 and not self.next.isVisible():
-            self.next.adjustSize()
-            w, h = self.next.width(), self.next.height()
-            r = notes[0][1]
-            spots = ((r.right() + 24, r.center().y() - h / 2), (r.left(), r.bottom() + 14), (r.left(), r.top() - h - 14),
-                     (r.left() - w - 24, r.center().y() - h / 2))
-            if self.step == 2:  # left of a note, clear of the buttons
-                spots = [(n.left() - w - 32, n.center().y() - h / 2) for _, n, _ in reversed(notes)]
-            x, y = spots[0]
-            for at in spots:
-                if self._free(QRectF(QPointF(*at), QSizeF(w, h)), holes, QRectF(self.rect())):
-                    x, y = at
-                    break
-            self.next.move(int(x), int(y))
-            self.next.show()
-            self.next.raise_()
-            QTimer.singleShot(0, self._frost)
 
 
 # ---------------------------------------------------------------- status at the bottom of the screen

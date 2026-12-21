@@ -10,6 +10,7 @@ ShaderEffect {
     property real strips: Math.max(5, width / 105)
     property real glow: 1
     property vector2d center: Qt.vector2d(0.5, 0.42)
+    property real bloom: 0
     fragmentShader: "glass.frag.qsb"
     blending: true
     NumberAnimation on time {
@@ -17,4 +18,5 @@ ShaderEffect {
         running: !veil.reduceMotion && g.visible && g.opacity > 0
     }
     Behavior on glow { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    Behavior on bloom { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
 }

@@ -14,6 +14,7 @@ layout(std140, binding = 0) uniform buf {
     float strips;     // strip count across the width
     float glow;       // 0..1, how much of the colour shows (dims the scene behind content)
     vec2 center;      // glow centre in 0..1
+    float bloom;      // 0 = single round glow, 1 = big bloom with a tail to the left
 };
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -34,7 +35,7 @@ vec3 ramp(float t) {
     return mix(c, d, (t - 0.68) / 0.32);
 }
 
-float field(vec2 uv) {
+float roundField(vec2 uv) {
     float aspect = res.x / res.y;
     float tt = time * 0.35;
     vec2 p = uv * 2.6;
@@ -44,6 +45,33 @@ float field(vec2 uv) {
     float t = clamp(length((q - c) * vec2(aspect, 1.0)) / 0.80, 0.0, 1.0);
     return clamp((t - 0.5) * 1.25 + 0.5, 0.0, 1.0);
 }
+
+// One soft blob: 0 at its core, 1 at its edge. c and r are x: share of the width, y: share of the shorter side.
+float blob(vec2 q, vec2 k, vec2 c, vec2 r) {
+    float tt = time * 0.35;
+    c += vec2(0.07 * sin(tt * 0.7), 0.03 * cos(tt * 0.5));
+    return length((q - c * vec2(k.x, 1.0)) / (r * vec2(k.x, 1.0)));
+}
+
+// Smooth minimum, so the blobs melt together where they meet.
+float smin(float a, float b) {
+    float h = clamp(0.5 + 0.5 * (b - a) / 0.25, 0.0, 1.0);
+    return mix(b, a, h) - 0.25 * h * (1.0 - h);
+}
+
+float bloomField(vec2 uv) {
+    float tt = time * 0.35;
+    vec2 k = res / min(res.x, res.y);
+    vec2 p = uv * k * 2.2;
+    vec2 w = vec2(noise(p + vec2(tt * 0.6, tt * 0.2)), noise(p + 7.3 - vec2(tt * 0.3, tt * 0.5))) - 0.5;
+    vec2 q = uv * k + w * vec2(0.30, 0.16);
+    float t = blob(q, k, center, vec2(0.45, 0.54));                                        // the big bloom
+    t = smin(t, blob(q, k, center + vec2(-0.29, -0.04), vec2(0.42, 0.27)) + 0.06);         // its tail, to the left
+    return clamp((t - 0.5) * 1.25 + 0.5, 0.0, 1.0);
+}
+
+// bloom 0 takes the old path exactly: mix(x, y, 0.0) is not bit-exact on GPUs, and the 15-step banding shows it
+float field(vec2 uv) { return bloom <= 0.0 ? roundField(uv) : mix(roundField(uv), bloomField(uv), bloom); }
 
 float bendAt(float x) {  // squircle dome slope -> refraction (n = 1.5); x: 0 rim, 1 flat
     float u = 1.0 - clamp(x, 0.0, 1.0);

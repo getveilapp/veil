@@ -30,6 +30,7 @@ Item {{
         property vector2d res: Qt.vector2d(width * dpr, height * dpr)
         property real strips: 6; property real glow: 0.7
         property vector2d center: Qt.vector2d(1.02, -0.08)
+        property real bloom: 0
         fragmentShader: "{(ROOT / 'app' / 'ui' / 'glass.frag.qsb').as_uri()}"
     }}
     Text {{

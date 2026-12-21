@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 
-// First-launch tour: intro → permissions → shortcut → try it → what Veil catches → what to hide → the editor → done.
+// First-launch tour: intro → permissions → shortcut → try it → what Veil catches → what to hide → done.
 // Each page staggers its contents in with springs (Reveal.qml); pages slide in the direction you move.
 Item {
     id: root
@@ -9,7 +9,7 @@ Item {
     focus: true
     Theme { id: t }
 
-    readonly property int steps: 8
+    readonly property int steps: 7
     property int step: 0
     property bool started: false
     readonly property string firstShortcut: veil.shortcutLabels.length ? veil.shortcutLabels[0] : (veil.platform === "mac" ? "⇧⌘4" : "Win+Shift+S")
@@ -56,14 +56,15 @@ Item {
         id: glass
         anchors.fill: parent
         opacity: root.started ? 1 : 0
-        glow: root.step === 0 || root.step === 7 ? 1 : 0.55
-        center: root.step === 0 || root.step === 7 ? Qt.vector2d(0.86, 0.08) : Qt.vector2d(0.98, -0.06)
+        glow: root.step === 0 || root.step === root.steps - 1 ? 1 : 0.55
+        bloom: root.step === 0 || root.step === root.steps - 1 ? 1 : 0
+        center: root.step === 0 || root.step === root.steps - 1 ? Qt.vector2d(0.86, 0.08) : Qt.vector2d(0.98, -0.06)
         Behavior on opacity { NumberAnimation { duration: 1400; easing.type: Easing.OutCubic } }
     }
     Rectangle {  // keeps text readable over the glow on content pages
         anchors.fill: parent
         color: t.bg
-        opacity: root.step === 0 || root.step === 7 ? 0 : (veil.glass ? 0.12 : 0.35)
+        opacity: root.step === 0 || root.step === root.steps - 1 ? 0 : (veil.glass ? 0.12 : 0.35)
         Behavior on opacity { NumberAnimation { duration: 500 } }
     }
 
@@ -112,7 +113,7 @@ Item {
                             text: "hide your secrets."
                             font.family: t.font; font.pixelSize: 44; font.weight: Font.Medium; font.letterSpacing: -1.4
                             lineHeight: 1.05; color: t.fg
-                            opacity: wipe.shown ? 1 : 0
+                            opacity: wipe.shown || !t.motion ? 1 : 0
                         }
                         Rectangle {
                             id: wipe
@@ -121,6 +122,7 @@ Item {
                             readonly property real full: line2.contentWidth + 16
                             x: x0; y: line2.height * 0.14; height: line2.height * 0.76; width: 0
                             radius: 8; color: t.accent
+                            visible: t.motion
                             Connections {  // back to "redacted" whenever the intro leaves, so a replay starts clean
                                 target: p0
                                 function onOnChanged() { if (!p0.on) { wipe.width = 0; wipe.x = wipe.x0; wipe.shown = !t.motion } }
@@ -416,59 +418,9 @@ Item {
         }
     }
 
-    // 6 · the editor -------------------------------------------------------
+    // 6 · done -------------------------------------------------------------
     Page {
-        id: p5; index: 6
-        Column {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: 64
-            spacing: 30
-            StepHeader {
-                on: p5.on; anchors.horizontalCenter: parent.horizontalCenter
-                title: "You get the final say"
-                sub: "The editor opens with everything blacked out. Adjust it, then paste as usual."
-            }
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 34
-                Reveal {
-                    on: p5.on; delay: 360; width: 380; height: 236; fromScale: 0.94; blur: 0.8
-                    EditorDemo { anchors.fill: parent; running: p5.on }
-                }
-                Column {
-                    spacing: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    Repeater {
-                        model: [
-                            { keys: ["Click"], text: "a box to switch between blackout, blur and visible" },
-                            { keys: ["Drag"], text: "anywhere to hide something Veil missed" },
-                            { keys: ["⏎"], text: "copies the clean image, ready to paste" },
-                            { keys: ["Esc"], text: "keeps your original instead" }
-                        ]
-                        Reveal {
-                            required property var modelData
-                            required property int index
-                            on: p5.on; delay: 520 + index * 80; riseX: 14; rise: 0
-                            width: 300; height: 30
-                            Row {
-                                spacing: 10
-                                Keycap { anchors.verticalCenter: parent.verticalCenter; text: modelData.keys[0] }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 300 - x; wrapMode: Text.WordWrap
-                                    text: modelData.text; font.family: t.font; font.pixelSize: 13; color: t.fg
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    // 7 · done -------------------------------------------------------------
-    Page {
-        id: p6; index: 7
+        id: p6; index: 6
         Column {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: -24
@@ -602,100 +554,6 @@ Item {
                 text: row.action
                 onClicked: row.activated()
             }
-        }
-    }
-
-    component EditorDemo: Item {  // loop: cursor clicks a box through blackout → blur → visible
-        id: demo
-        property bool running: false
-        property int mode: 0  // 0 black, 1 blur, 2 visible
-        Rectangle {
-            anchors.fill: parent; radius: 16
-            color: t.dark ? "#1b1c23" : "#ffffff"
-            border.width: 1; border.color: t.line
-        }
-        Text { x: 18; y: 14; text: "1 sensitive item found"; font.family: t.font; font.pixelSize: 13; font.weight: Font.Medium; color: t.fg }
-        Rectangle {
-            id: shot
-            x: 18; y: 42; width: parent.width - 36; height: 136; radius: 8
-            color: "#f7f7fa"
-            Column {
-                x: 14; y: 14; spacing: 10
-                Text { text: "Kevin Patel  10:44 AM"; font.family: t.font; font.pixelSize: 12; font.weight: Font.Medium; color: "#202129" }
-                Text { text: "can you send me the staging login?"; font.family: t.font; font.pixelSize: 12; color: "#202129" }
-                Text { text: "Maria Gonzalez  10:45 AM"; font.family: t.font; font.pixelSize: 12; font.weight: Font.Medium; color: "#202129" }
-                Row {
-                    Text { text: "username is admin and password is "; font.family: t.font; font.pixelSize: 12; color: "#202129" }
-                    Item {
-                        id: secret
-                        width: pw.implicitWidth + 6; height: pw.implicitHeight + 4
-                        Text { id: pw; x: 3; y: 2; text: "Tr0ub4dor&3"; font.family: t.font; font.pixelSize: 12; color: "#202129"; layer.enabled: demo.mode === 1; layer.effect: MultiEffect { blurEnabled: true; blur: 0.6; blurMax: 16 } }
-                        Rectangle { anchors.fill: parent; color: "#000"; opacity: demo.mode === 0 ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 180 } } }
-                        Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1.5; border.color: "#ff6b6b"; radius: 2 }
-                    }
-                }
-            }
-        }
-        Rectangle {  // mode pill above the box
-            x: shot.x + 14 + 214 - 10; y: shot.y + 74 - 4
-            width: modeText.implicitWidth + 20; height: 22; radius: 11
-            color: "#202129"; border.width: 1; border.color: "#ff6b6b"
-            opacity: cursor.over ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-            Text { id: modeText; anchors.centerIn: parent; text: "Password  ·  " + ["Blackout", "Blur", "Visible"][demo.mode]; font.family: t.font; font.pixelSize: 11; color: "#eceaf7" }
-        }
-        Row {
-            anchors { right: parent.right; bottom: parent.bottom; margins: 14 }
-            spacing: 8
-            Rectangle { width: 92; height: 28; radius: 14; color: t.dark ? "#2c2d3a" : "#ecebf5"; Text { anchors.centerIn: parent; text: "Keep original"; font.family: t.font; font.pixelSize: 11; color: t.fg } }
-            Rectangle { width: 62; height: 28; radius: 14; color: t.accent; Text { anchors.centerIn: parent; text: "Done"; font.family: t.font; font.pixelSize: 11; font.weight: Font.Medium; color: "#f3f1fb" } }
-        }
-        Item {  // the cursor
-            id: cursor
-            property bool over: false
-            x: 300; y: 200; width: 16; height: 22
-            visible: t.motion
-            Canvas {
-                anchors.fill: parent
-                onPaint: {
-                    var c = getContext("2d"); c.reset()
-                    c.fillStyle = "#ffffff"; c.strokeStyle = "#000000"; c.lineWidth = 1.2
-                    c.beginPath(); c.moveTo(1, 1); c.lineTo(1, 17); c.lineTo(5, 13); c.lineTo(8, 20); c.lineTo(11, 19); c.lineTo(8, 12); c.lineTo(14, 12); c.closePath()
-                    c.fill(); c.stroke()
-                }
-            }
-            Rectangle {  // click ripple
-                id: ripple
-                x: -9; y: -9; width: 20; height: 20; radius: 10
-                color: "transparent"; border.width: 2; border.color: t.accentSoft; opacity: 0
-            }
-        }
-        SequentialAnimation {
-            running: demo.running && t.motion
-            loops: Animation.Infinite
-            ScriptAction { script: { demo.mode = 0; cursor.over = false } }
-            PauseAnimation { duration: 700 }
-            ParallelAnimation {
-                SpringAnimation { target: cursor; property: "x"; to: shot.x + 14 + 214 + 30; spring: 2.5; damping: 0.4 }
-                SpringAnimation { target: cursor; property: "y"; to: shot.y + 74 + 24; spring: 2.5; damping: 0.4 }
-            }
-            ScriptAction { script: cursor.over = true }
-            PauseAnimation { duration: 500 }
-            ScriptAction { script: demo.mode = 1 }
-            ParallelAnimation { NumberAnimation { target: ripple; property: "opacity"; from: 1; to: 0; duration: 420 } NumberAnimation { target: ripple; property: "scale"; from: 0.4; to: 1.6; duration: 420 } }
-            PauseAnimation { duration: 700 }
-            ScriptAction { script: demo.mode = 2 }
-            ParallelAnimation { NumberAnimation { target: ripple; property: "opacity"; from: 1; to: 0; duration: 420 } NumberAnimation { target: ripple; property: "scale"; from: 0.4; to: 1.6; duration: 420 } }
-            PauseAnimation { duration: 900 }
-            ScriptAction { script: demo.mode = 0 }
-            ParallelAnimation { NumberAnimation { target: ripple; property: "opacity"; from: 1; to: 0; duration: 420 } NumberAnimation { target: ripple; property: "scale"; from: 0.4; to: 1.6; duration: 420 } }
-            PauseAnimation { duration: 600 }
-            ScriptAction { script: cursor.over = false }
-            ParallelAnimation {
-                SpringAnimation { target: cursor; property: "x"; to: 300; spring: 2; damping: 0.4 }
-                SpringAnimation { target: cursor; property: "y"; to: 200; spring: 2; damping: 0.4 }
-            }
-            PauseAnimation { duration: 800 }
         }
     }
 

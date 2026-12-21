@@ -28,14 +28,27 @@
       "false_positive_rate": 0.017,
       "gt_regions": 198,
       "findings": 158
+    },
+    "all": {
+      "precision": 0.927,
+      "recall": 0.773,
+      "f1": 0.843,
+      "fully_redacted_rate": 0.722,
+      "false_positive_rate": 0.017,
+      "gt_regions": 198,
+      "findings": 165
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.138,
-      "median": 0.13
+      "mean": 0.136,
+      "median": 0.127
     },
     "regex": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "fields": {
       "mean": 0.0,
       "median": 0.0
     },
@@ -52,19 +65,19 @@
       "median": 0.001
     },
     "total": {
-      "mean": 0.153,
-      "median": 0.143
+      "mean": 0.152,
+      "median": 0.141
     }
   },
   "recall_by_category": {
-    "access_code": "0/2",
-    "address": "18/34",
+    "access_code": "2/2",
+    "address": "20/34",
     "bank_account": "2/2",
-    "card_expiry": "0/2",
+    "card_expiry": "2/2",
     "credit_card": "2/2",
-    "date_of_birth": "0/2",
+    "date_of_birth": "1/2",
     "email": "24/24",
-    "name": "67/86",
+    "name": "69/86",
     "organization": "0/10",
     "password": "0/2",
     "phone": "23/24",
@@ -130,30 +143,22 @@
       "image": "checkout_s3_dark1x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 3,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "08/28",
-        "817",
-        "109 Williams Curve"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s3_light2x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 3,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "08/28",
-        "817",
-        "109 Williams Curve"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
@@ -372,13 +377,12 @@
       "image": "settings_s3_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 3,
-      "tp_preds": 3,
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
       "missed": [
         "Monica Lambert",
-        "11/05/1981",
         "5003 Alec Track"
       ],
       "false_positives": []
@@ -448,26 +452,22 @@
       "image": "ticket_s2_dark1x.png",
       "type": "ticket",
       "gt": 7,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 6,
-      "tp_preds": 6,
-      "missed": [
-        "Kimberly Cruz"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "ticket_s2_light2x.png",
       "type": "ticket",
       "gt": 7,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 6,
-      "tp_preds": 6,
-      "missed": [
-        "Kimberly Cruz"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {

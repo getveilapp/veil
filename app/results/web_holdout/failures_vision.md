@@ -10,16 +10,6 @@
 - MISS password: `ftXTvjQVYEvq` (covered 0%), OCR read: `sure, it's ftxTvjQVYEva`
 - FALSE ALARM name via ner: `Channels`
 
-## checkout_s3_dark1x.png
-- MISS card_expiry: `08/28` (covered 0%), OCR read: `08/28`
-- MISS access_code: `817` (covered 0%), OCR read: `817`
-- MISS address: `109 Williams Curve` (covered 33%), OCR read: `109 Williams Curve`
-
-## checkout_s3_light2x.png
-- MISS card_expiry: `08/28` (covered 0%), OCR read: `08/28`
-- MISS access_code: `817` (covered 0%), OCR read: `817`
-- MISS address: `109 Williams Curve` (covered 30%), OCR read: `109 Williams Curve`
-
 ## email_s3_dark1x.png
 - MISS organization: `Alvarez-Avery` (covered 15%), OCR read: `Alvarez-Avery`
 - MISS address: `19080 Ramos Trail Apt. 467` (covered 4%), OCR read: `19080 Ramos Trail Apt. 467`
@@ -92,7 +82,6 @@
 
 ## settings_s3_dark1x.png
 - MISS name: `Monica Lambert` (covered 0%), OCR read: `Monica Lambert`
-- MISS date_of_birth: `11/05/1981` (covered 0%), OCR read: `11/05/1981`
 - MISS address: `5003 Alec Track` (covered 0%), OCR read: `5003 Alec Track`
 
 ## settings_s3_light2x.png
@@ -102,12 +91,6 @@
 
 ## ticket_s0_light2x.png
 - MISS name: `Victor Martinez` (covered 0%), OCR read: `Victor Martinez`
-
-## ticket_s2_dark1x.png
-- MISS name: `Kimberly Cruz` (covered 0%), OCR read: `Kimberly Cruz`
-
-## ticket_s2_light2x.png
-- MISS name: `Kimberly Cruz` (covered 0%), OCR read: `Kimberly Cruz`
 
 ## ticket_s3_dark1x.png
 - MISS name: `Alexander Barnes` (covered 0%), OCR read: `Alexander Barnes`

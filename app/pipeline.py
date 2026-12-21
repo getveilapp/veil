@@ -11,16 +11,17 @@ import time
 import numpy as np
 
 import classifier
+import fields
 import merge
 import ner
 import ocr
 import regex_detector
 from schema import Finding
 
-DETECTORS = {"regex": regex_detector, "ner": ner, "classifier": classifier}
+DETECTORS = {"regex": regex_detector, "fields": fields, "ner": ner, "classifier": classifier}
 
 
-def analyze_detailed(image: np.ndarray, detectors=("regex", "ner", "classifier"), items=None) -> dict:
+def analyze_detailed(image: np.ndarray, detectors=("regex", "fields", "ner", "classifier"), items=None) -> dict:
     timings = {}
     t0 = time.perf_counter()
     if items is None:

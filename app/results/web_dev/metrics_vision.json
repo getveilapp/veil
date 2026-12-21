@@ -28,14 +28,27 @@
       "false_positive_rate": 0.028,
       "gt_regions": 282,
       "findings": 223
+    },
+    "all": {
+      "precision": 0.865,
+      "recall": 0.77,
+      "f1": 0.814,
+      "fully_redacted_rate": 0.677,
+      "false_positive_rate": 0.028,
+      "gt_regions": 282,
+      "findings": 251
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.163,
-      "median": 0.151
+      "mean": 0.16,
+      "median": 0.15
     },
     "regex": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "fields": {
       "mean": 0.0,
       "median": 0.0
     },
@@ -52,19 +65,19 @@
       "median": 0.001
     },
     "total": {
-      "mean": 0.18,
-      "median": 0.162
+      "mean": 0.178,
+      "median": 0.161
     }
   },
   "recall_by_category": {
-    "access_code": "0/6",
-    "address": "27/54",
+    "access_code": "6/6",
+    "address": "34/54",
     "bank_account": "6/6",
-    "card_expiry": "0/6",
+    "card_expiry": "6/6",
     "credit_card": "6/6",
-    "date_of_birth": "0/6",
+    "date_of_birth": "6/6",
     "email": "24/24",
-    "name": "100/138",
+    "name": "105/138",
     "organization": "0/6",
     "password": "0/6",
     "phone": "24/24"
@@ -236,102 +249,77 @@
       "image": "checkout_s0_dark1x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "05/27",
-        "838",
-        "10684 Jeffrey Plain"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s0_light2x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "05/27",
-        "838",
-        "10684 Jeffrey Plain"
-      ],
+      "detected": 7,
+      "fully_redacted": 6,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s1_dark1x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 4,
-      "tp_preds": 4,
-      "missed": [
-        "02/32",
-        "727",
-        "50295 William Stravenue"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s1_light2x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 4,
-      "tp_preds": 4,
-      "missed": [
-        "02/32",
-        "727",
-        "50295 William Stravenue"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s2_dark1x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 4,
-      "tp_preds": 4,
-      "missed": [
-        "01/31",
-        "311",
-        "98927 Dennis Camp Suite 856"
-      ],
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "checkout_s2_light2x.png",
       "type": "form",
       "gt": 7,
-      "detected": 4,
-      "fully_redacted": 2,
-      "preds": 4,
-      "tp_preds": 4,
-      "missed": [
-        "01/31",
-        "311",
-        "98927 Dennis Camp Suite 856"
-      ],
+      "detected": 7,
+      "fully_redacted": 4,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s0_dark1x.png",
       "type": "email",
       "gt": 10,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 6,
-      "tp_preds": 6,
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
       "missed": [
-        "Jon Cole",
         "Ryan Gallagher",
         "Gray, Clark and Freeman",
         "9074 Brittany Cove Suite 000"
@@ -342,12 +330,11 @@
       "image": "email_s0_light2x.png",
       "type": "email",
       "gt": 10,
-      "detected": 6,
+      "detected": 7,
       "fully_redacted": 5,
-      "preds": 6,
-      "tp_preds": 6,
+      "preds": 7,
+      "tp_preds": 7,
       "missed": [
-        "Jon Cole",
         "Ryan Gallagher",
         "Gray, Clark and Freeman",
         "9074 Brittany Cove Suite 000"
@@ -388,12 +375,11 @@
       "image": "email_s2_dark1x.png",
       "type": "email",
       "gt": 10,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 6,
-      "tp_preds": 6,
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
       "missed": [
-        "Tiffany Watkins",
         "Heidi Williams",
         "Walls, Park and Jackson",
         "7216 Michael Extension"
@@ -404,12 +390,11 @@
       "image": "email_s2_light2x.png",
       "type": "email",
       "gt": 10,
-      "detected": 6,
-      "fully_redacted": 3,
-      "preds": 6,
-      "tp_preds": 6,
+      "detected": 7,
+      "fully_redacted": 4,
+      "preds": 7,
+      "tp_preds": 7,
       "missed": [
-        "Tiffany Watkins",
         "Heidi Williams",
         "Walls, Park and Jackson",
         "7216 Michael Extension"
@@ -618,13 +603,11 @@
       "image": "settings_s0_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 4,
-      "tp_preds": 3,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 6,
+      "tp_preds": 5,
       "missed": [
-        "Joshua Wood",
-        "01/06/1984",
         "074 James Stravenue"
       ],
       "false_positives": [
@@ -635,13 +618,12 @@
       "image": "settings_s0_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 2,
-      "fully_redacted": 2,
-      "preds": 2,
-      "tp_preds": 2,
+      "detected": 3,
+      "fully_redacted": 3,
+      "preds": 3,
+      "tp_preds": 3,
       "missed": [
         "Joshua Wood",
-        "01/06/1984",
         "074 James Stravenue",
         "Weaverside, NJ 52554"
       ],
@@ -651,14 +633,12 @@
       "image": "settings_s1_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 4,
-      "tp_preds": 3,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 6,
+      "tp_preds": 5,
       "missed": [
-        "Ian Bowen",
-        "Jul 13, 1974",
-        "517 Shaw Hill"
+        "Ian Bowen"
       ],
       "false_positives": [
         "City"
@@ -668,13 +648,12 @@
       "image": "settings_s1_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 3,
-      "fully_redacted": 2,
-      "preds": 4,
-      "tp_preds": 3,
+      "detected": 4,
+      "fully_redacted": 3,
+      "preds": 5,
+      "tp_preds": 4,
       "missed": [
         "Ian Bowen",
-        "Jul 13, 1974",
         "517 Shaw Hill"
       ],
       "false_positives": [
@@ -685,12 +664,11 @@
       "image": "settings_s2_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 5,
-      "tp_preds": 4,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 6,
+      "tp_preds": 5,
       "missed": [
-        "11/06/1963",
         "125 Jones Isle Suite 928"
       ],
       "false_positives": [
@@ -701,12 +679,11 @@
       "image": "settings_s2_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 4,
-      "fully_redacted": 4,
-      "preds": 5,
-      "tp_preds": 4,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 6,
+      "tp_preds": 5,
       "missed": [
-        "11/06/1963",
         "125 Jones Isle Suite 928"
       ],
       "false_positives": [

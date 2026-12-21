@@ -36,7 +36,9 @@ CONFIGS = {
     "regex": ("regex",),
     "regex+ner": ("regex", "ner"),
     "regex+ner+classifier": ("regex", "ner", "classifier"),
+    "all": ("regex", "fields", "ner", "classifier"),
 }
+FULL = list(CONFIGS)[-1]  # timings, examples and failures come from the full pipeline
 
 
 def area(b):
@@ -134,7 +136,7 @@ def main():
             r["image"] = ann["image"]
             r["type"] = ann.get("type", "")
             rows[cfg].append(r)
-            if cfg == "regex+ner+classifier":
+            if cfg == FULL:
                 tm = dict(res["timings"])
                 tm["ocr"] = ocr_time
                 tm["total"] = ocr_time + sum(v for k, v in tm.items() if k not in ("ocr", "total"))
@@ -148,7 +150,7 @@ def main():
                     cv2.imwrite(str(ex / f"{stem}_redacted.png"), redact.redact(img, res["findings"]))
 
     summary = {cfg: summarize(r) for cfg, r in rows.items()}
-    stages = ["ocr", "regex", "ner", "classifier", "merge", "total"]
+    stages = ["ocr", *CONFIGS[FULL], "merge", "total"]
     latency = {s: {"mean": round(statistics.mean(t[s] for t in timings), 3),
                    "median": round(statistics.median(t[s] for t in timings), 3)} for s in stages}
     cats = {}

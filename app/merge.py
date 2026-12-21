@@ -19,9 +19,9 @@ Steps
 from schema import Box, Detection, Finding, OCRItem
 
 SEVERITY = {"safe": 0, "potentially_sensitive": 1, "sensitive": 2}
-SOURCE_PRIORITY = {"regex": 0, "ner": 1, "classifier": 2}
+SOURCE_PRIORITY = {"regex": 0, "fields": 1, "ner": 2, "classifier": 3}
 CREDENTIALS = {"password", "access_token", "secret_key", "api_key", "credential"}
-SPECIFIC = ("regex", "ner")
+SPECIFIC = ("regex", "fields", "ner")
 # Values with no spaces inside: if any part is a secret, hide all of it.
 WHOLE_TOKEN = {"aws_access_key", "aws_secret_key", "github_token", "slack_token", "api_key", "jwt", "bearer_token",
                "password", "access_token", "secret_key", "credential", "connection_string", "email", "high_entropy_secret", "ip_address", "access_code"}

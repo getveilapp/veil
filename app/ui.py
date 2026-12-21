@@ -288,8 +288,12 @@ class Backend(QObject):
     def requestInputMonitoring(self):
         if MAC:
             import Quartz
-            if not Quartz.CGRequestListenEventAccess():  # first time: macOS shows its own prompt
+            # macOS shows its own prompt only once per app, and it has its own "Open System Settings"
+            # button. Opening Settings as well would bury the prompt, so do that only on later clicks.
+            asked = self.prefs.get("askedInputMonitoring", False)
+            if not Quartz.CGRequestListenEventAccess() and asked:
                 open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
+            self.prefs.set("askedInputMonitoring", True)
         self.guard.allow_asking()
 
     @Slot()

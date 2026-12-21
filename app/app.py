@@ -47,25 +47,26 @@ PNG_SMALL = [cv2.IMWRITE_PNG_COMPRESSION, 6, cv2.IMWRITE_PNG_FILTER, cv2.IMWRITE
 MODES = ("none", "blur", "black")
 MODE_NAMES = {"none": "Visible", "blur": "Blur", "black": "Blackout"}
 # Veil's brand palette (brand/BRAND.md), dark theme.
-COLORS = {"sensitive": "#ff6b6b", "potentially_sensitive": "#ffb454", "manual": "#8b90e8"}
-PANEL, ACCENT, LILAC, INK = "#202129", "#5359bb", "#dabbe9", "#eceaf7"
+COLORS = {"sensitive": "#ff6b6b", "potentially_sensitive": "#ffb454", "manual": "#e4e4e7"}
+PANEL, ACCENT, INK = "#202129", "#5359bb", "#eceaf7"  # brand: logo and tray icon
+SURFACE, TEXT, MUTED = "#1c1c1f", "#f4f4f5", "#a1a1aa"  # editor and status pill: neutral greys, no accent
 STYLE = """
 * { font-family: "Geist"; }
-QLabel { color: #eceaf7; background: transparent; }
-QLabel#title { font-size: 17px; font-weight: 600; }
-QLabel#sub, QLabel#hint { color: #9395b8; font-size: 12px; }
+QLabel { color: #f4f4f5; background: transparent; }
+QLabel#title { font-size: 17px; font-weight: 500; }
+QLabel#sub, QLabel#hint { color: #a1a1aa; font-size: 12px; }
 QLabel#warning { color: #ffb4a9; font-size: 12px; }
 QGraphicsView { background: transparent; border: none; }
-QPushButton { font-size: 13px; font-weight: 600; padding: 0 20px; min-height: 36px; border-radius: 18px;
-              border: 2px solid transparent; color: #eceaf7; background: #2c2d3a; }
-QPushButton:hover { background: #383a4a; }
-QPushButton:pressed { background: #26272f; }
-QPushButton#done { color: #f3f1fb; background: #5359bb; }
-QPushButton#done:hover { background: #6267c9; }
-QPushButton#done:pressed { background: #474ca6; }
-QPushButton:focus { border-color: #dabbe9; }
-QPushButton#coach { color: #202129; background: #dabbe9; min-height: 32px; border-radius: 16px; }
-QPushButton#coach:hover { background: #e6cff0; }
+QPushButton { font-size: 13px; font-weight: 500; padding: 0 20px; min-height: 36px; border-radius: 18px;
+              border: 2px solid transparent; color: #f4f4f5; background: rgba(255, 255, 255, 0.10); }
+QPushButton:hover { background: rgba(255, 255, 255, 0.16); }
+QPushButton:pressed { background: rgba(255, 255, 255, 0.06); }
+QPushButton#done { color: #18181b; background: #f4f4f5; }
+QPushButton#done:hover { background: #ffffff; }
+QPushButton#done:pressed { background: #d4d4d8; }
+QPushButton:focus { border-color: rgba(255, 255, 255, 0.55); }
+QPushButton#coach { min-height: 32px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.45); background: transparent; }
+QPushButton#coach:hover { background: rgba(255, 255, 255, 0.10); }
 """
 
 
@@ -241,6 +242,20 @@ class Box(QGraphicsRectItem):
         p.drawRect(self.rect())
 
 
+def rounded(pm: QPixmap, radius: float) -> QPixmap:
+    """The screenshot with rounded corners, for display only (the copied image keeps its corners)."""
+    out = QPixmap(pm.size())
+    out.fill(Qt.GlobalColor.transparent)
+    p = QPainter(out)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    path = QPainterPath()
+    path.addRoundedRect(QRectF(pm.rect()), radius, radius)
+    p.setClipPath(path)
+    p.drawPixmap(0, 0, pm)
+    p.end()
+    return out
+
+
 class Scene(QGraphicsScene):
     """Dragging on empty space draws a new Box."""
 
@@ -250,7 +265,7 @@ class Scene(QGraphicsScene):
         self.on_user = None  # called with "cycle" or "add" (the walkthrough listens)
         h, w = image.shape[:2]
         self.setSceneRect(0, 0, w, h)
-        self.addPixmap(QPixmap.fromImage(to_qimage(image)))
+        self.addPixmap(rounded(QPixmap.fromImage(to_qimage(image)), 10 * QApplication.primaryScreen().devicePixelRatio()))
 
     def boxes(self):
         return [i for i in self.items() if isinstance(i, Box)]
@@ -301,12 +316,6 @@ class View(QGraphicsView):
         p.save()
         p.resetTransform()
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        # round the screenshot's corners by painting the panel color over them (display only)
-        corners, rounded = QPainterPath(), QPainterPath()
-        shot = QRectF(self.mapFromScene(self.sceneRect()).boundingRect())
-        corners.addRect(shot.adjusted(-2, -2, 2, 2))
-        rounded.addRoundedRect(shot.adjusted(1, 1, -1, -1), 10, 10)
-        p.fillPath(corners.subtracted(rounded), QColor(PANEL))
 
         box = next((b for b in self.scene().boxes() if b.hovered), None)
         if box:  # label pill: what it is and how it is hidden
@@ -319,9 +328,9 @@ class View(QGraphicsView):
                 y = at.bottom() + 6
             x = max(4.0, min(at.left(), self.viewport().width() - w - 4.0))
             p.setPen(QPen(box.color, 1))
-            p.setBrush(QColor(PANEL))
+            p.setBrush(QColor(SURFACE))
             p.drawRoundedRect(QRectF(x, y, w, h), h / 2, h / 2)
-            p.setPen(QColor(INK))
+            p.setPen(QColor(TEXT))
             p.drawText(QRectF(x, y, w, h), Qt.AlignmentFlag.AlignCenter, text)
         p.restore()
 
@@ -395,14 +404,14 @@ class Editor(QWidget):
         done.setShortcut("Return")
         done.clicked.connect(self.finish)
         footer = QHBoxLayout()
-        footer.setSpacing(10)
+        footer.setSpacing(8)
         footer.addWidget(hint, 1)
         for button in (cancel, done):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             footer.addWidget(button)
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(22, 18, 22, 18)
-        layout.setSpacing(14)
+        layout.setContentsMargins(24, 20, 24, 20)
+        layout.setSpacing(16)
         layout.addWidget(header)
         layout.addWidget(view, 1)
         layout.addLayout(footer)
@@ -437,7 +446,7 @@ class Editor(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(QPen(QColor(255, 255, 255, 28), 1))
-        panel = QColor(PANEL)
+        panel = QColor(SURFACE)
         if self.glass:  # frosted glass behind: a light dark tint, so the desktop shows through
             panel.setAlpha(60)
         p.setBrush(panel)
@@ -560,10 +569,10 @@ class Coach(QWidget):
             text = "Missed something?\nDrag a box over it"
             return [(text, self._near(target, text), target)], [target]
         done, cancel = self._rect(self.done), self._rect(self.cancel)
-        a = self._text_rect("Copies the clean\nimage, ready to paste", QPointF())
-        a.moveBottomRight(QPointF(done.right(), done.top() - 64))
-        b = self._text_rect("Keeps your\noriginal", QPointF())
-        b.moveBottomRight(QPointF(min(cancel.center().x() - 10, a.left() - 24), done.top() - 34))
+        b = self._text_rect("Keeps your\noriginal", QPointF())  # just above its button, leaning left
+        b.moveBottomRight(QPointF(cancel.center().x() + 24, cancel.top() - 64))
+        a = self._text_rect("Copies the clean\nimage, ready to paste", QPointF())  # above that, over Done
+        a.moveBottomRight(QPointF(done.right(), b.top() - 12))
         return [("Copies the clean\nimage, ready to paste", a, done), ("Keeps your\noriginal", b, cancel)], [done, cancel]
 
     # ---- drawing
@@ -572,7 +581,7 @@ class Coach(QWidget):
         """A hand-drawn arrow with a little loop in the middle."""
         d = e - s
         length = max(1.0, (d.x() ** 2 + d.y() ** 2) ** 0.5)
-        n = QPointF(-d.y(), d.x()) / length * (0.5 * length)
+        n = QPointF(-d.y(), d.x()) / length * (0.38 * length)
         path = QPainterPath(s)
         path.cubicTo(s + d * 1.3 + n, s - d * 0.3 + n, e)
         return path
@@ -589,7 +598,7 @@ class Coach(QWidget):
             dim = dim.subtracted(hole)
         p.fillPath(dim, QColor(8, 8, 12, int(130 * min(1.0, self.t * 4))))
 
-        ink = QColor(LILAC)
+        ink = QColor(TEXT)
         p.setFont(self.pen_font)
         write = min(1.0, self.t / 0.45)  # text writes on, then the arrow draws
         draw = max(0.0, min(1.0, (self.t - 0.4) / 0.5))
@@ -697,16 +706,16 @@ class Toast(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(32, 33, 41, 240))
+        p.setBrush(QColor(28, 28, 31, 240))
         p.drawRoundedRect(self.rect(), 26, 26)
         p.setBrush(Qt.BrushStyle.NoBrush)
-        pen = QPen(QColor(LILAC), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+        pen = QPen(QColor(TEXT), 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
         p.setPen(pen)
         if self.clean:
             p.drawPolyline([QPointF(22, 27), QPointF(29, 34), QPointF(42, 19)])
         else:
             p.drawArc(QRectF(21, 15, 22, 22), self.angle * 16, 270 * 16)
-        p.setPen(QColor(INK))
+        p.setPen(QColor(TEXT))
         p.drawText(self.rect().adjusted(56, 0, 0, 0), Qt.AlignmentFlag.AlignVCenter, self.text)
 
 

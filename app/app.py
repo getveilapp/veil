@@ -42,6 +42,7 @@ SAVE_DIR = Path.home() / "Pictures" / "Veil"
 ARM_SECONDS = 120  # how long after the shortcut we keep waiting for the image
 POLL_MS = 300
 CLEAN_MS = 5000  # how long "No sensitive information found" stays up
+NEXT_AFTER_MS = 5000  # the walkthrough's Next button appears after this, if the step isn't done yet
 MIN_BOX = 5  # px; smaller drags are treated as stray clicks
 PNG_SMALL = [cv2.IMWRITE_PNG_COMPRESSION, 6, cv2.IMWRITE_PNG_FILTER, cv2.IMWRITE_PNG_ALL_FILTERS]
 MODES = ("none", "blur", "black")
@@ -490,7 +491,13 @@ class Coach(QWidget):
         self.raise_()
         self.next.raise_()
         self.next.hide()
-        QTimer.singleShot(450, self.anim.start)
+        self.ready = QTimer(self, singleShot=True, interval=NEXT_AFTER_MS, timeout=self.update)  # Next waits, so
+        QTimer.singleShot(450, self.start_step)  # people try the step first; it's only a way out if they're stuck
+
+    def start_step(self):
+        self.t = 0.0
+        self.anim.start()
+        self.ready.start()
 
     def _tick(self, v):
         self.t = v
@@ -499,7 +506,10 @@ class Coach(QWidget):
     def user(self, kind):
         if self.step == 0 and kind == "cycle":
             self.cycles += 1
-            if self.cycles == 2:  # seen blur and visible: on to the next step
+            if self.cycles == 2:  # seen blur and visible: now back to blackout
+                self.t = 0.0
+                self.anim.start()
+            elif self.cycles == 3:
                 QTimer.singleShot(700, lambda: self.step == 0 and self.advance())
         elif self.step == 1 and kind == "add":
             QTimer.singleShot(500, lambda: self.step == 1 and self.advance())
@@ -514,8 +524,7 @@ class Coach(QWidget):
             return
         self.next.hide()
         self.next.setText("Got it" if self.step == 2 else "Next")
-        self.t = 0.0
-        self.anim.start()
+        self.start_step()
 
     # ---- layout, in this widget's coordinates
     def _rect(self, widget):
@@ -562,7 +571,8 @@ class Coach(QWidget):
         if self.step == 0:
             boxes = sorted(self.view.scene().boxes(), key=lambda b: (b.sceneBoundingRect().top(), b.sceneBoundingRect().left()))
             target = self._scene_rect(boxes[0].sceneBoundingRect()) if boxes else self._rect(self.view.viewport())
-            text = "Click a box to switch it\nblackout, blur, visible"
+            text = ("Click a box to switch it\nblackout, blur, visible" if self.cycles < 2
+                    else "Once more to black\nit out again")
             return [(text, self._near(target, text), target)], [target]
         if self.step == 1:
             target = self._empty_spot()
@@ -637,7 +647,7 @@ class Coach(QWidget):
             p.drawRoundedRect(target, 6, 6)
             p.setOpacity(1)
         p.end()
-        if self.t >= 0.9 and not self.next.isVisible():
+        if not self.ready.isActive() and self.t >= 0.9 and not self.next.isVisible():
             self.next.adjustSize()
             w, h = self.next.width(), self.next.height()
             if self.step < 2:  # beside the note, or under it if there's no room

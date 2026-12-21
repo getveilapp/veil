@@ -111,6 +111,7 @@ guard.ui = guard.tray = None
 
 # the practice walkthrough: three steps, then it's gone
 ed = app.Editor(image, [{"box": [2, 2, 40, 20], "label": "sensitive", "category": "email"}], coach=True)
+assert not ed.coach.next.isVisible()  # Next waits, so the step gets tried first
 for _ in range(3):
     ed.coach.advance()
 assert ed.coach is None

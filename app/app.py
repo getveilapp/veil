@@ -676,7 +676,8 @@ class Coach(QWidget):
         ink = QColor(TEXT)
         p.setFont(self.pen_font)
         write = min(1.0, self.t / 0.45)  # text writes on, then the arrow draws
-        draw = max(0.0, min(1.0, (self.t - 0.4) / 0.5))
+        draw = max(0.0, min(1.0, (self.t - 0.4) / 0.45))
+        head = max(0.0, min(1.0, (self.t - 0.85) / 0.15))  # then the head strokes out from the tip
         for text, r, target in notes:
             p.save()
             p.setClipRect(QRectF(r.left() - 4, r.top() - 8, (r.width() + 8) * write, r.height() + 16))
@@ -703,11 +704,11 @@ class Coach(QWidget):
             n = int(90 * draw)
             if n > 1:
                 p.drawPolyline([path.pointAtPercent(i / 90) for i in range(n + 1)])
-            if draw >= 1:
+            if head > 0:
                 tip, back = path.pointAtPercent(1.0), path.pointAtPercent(0.93)
                 v = tip - back
                 vl = max(1.0, (v.x() ** 2 + v.y() ** 2) ** 0.5)
-                v = v / vl * 9
+                v = v / vl * 9 * head
                 for sign in (1, -1):  # two strokes, rotated about 30 degrees either way
                     c, si = 0.866, 0.5 * sign
                     p.drawLine(tip, tip - QPointF(v.x() * c - v.y() * si, v.x() * si + v.y() * c))

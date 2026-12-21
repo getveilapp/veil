@@ -290,6 +290,7 @@ class Backend(QObject):
             import Quartz
             if not Quartz.CGRequestListenEventAccess():  # first time: macOS shows its own prompt
                 open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent")
+        self.guard.allow_asking()
 
     @Slot()
     def openScreenshotApp(self):
@@ -499,6 +500,7 @@ class Backend(QObject):
     @Slot()
     def finishOnboarding(self):
         self.prefs.set("hasCompletedOnboarding", True)
+        self.guard.allow_asking()
         self.guard.ui.close("Onboarding")
 
     @Slot(str)

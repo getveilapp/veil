@@ -836,13 +836,14 @@ class MacHotkeys:
         self.tap = None
         self.seen = False  # a key event from another app arrived: proof Input Monitoring works for this build
         self.recorder = None  # set while the user records a shortcut: called with (mods, keycode)
+        self.may_ask = False  # set once the user has asked for Input Monitoring (or finished the tour)
         self.start()
 
     def start(self):
         """(Re)create the tap; call again after Input Monitoring is granted."""
         Q = self.Q
-        if self.tap:
-            return
+        if self.tap or not (self.may_ask or Q.CGPreflightListenEventAccess()):
+            return  # creating the tap makes macOS ask; wait for the tour's permission step
         # HID level: sees a shortcut before a screenshot app's global hotkey swallows it
         self.tap = Q.CGEventTapCreate(Q.kCGHIDEventTap, Q.kCGHeadInsertEventTap, Q.kCGEventTapOptionListenOnly,
                                       Q.CGEventMaskBit(Q.kCGEventKeyDown) | Q.CGEventMaskBit(Q.kCGEventFlagsChanged),
@@ -984,8 +985,9 @@ class Guard(QWidget):
             except Exception as e:
                 print(f"[app] shortcut listener unavailable: {e}")
             if not self.prefs.get("hasCompletedOnboarding", False):
-                QTimer.singleShot(400, self.ui.show_onboarding)  # the tour covers permissions and setup
+                QTimer.singleShot(400, self.ui.show_onboarding)  # the tour covers permissions and setup  # the tour covers permissions and setup
             else:
+                self.allow_asking()
                 self.analyzer.jobs.put("warm")
                 QTimer.singleShot(1500, self.report_start)
             self.timer = QTimer(self, interval=POLL_MS, timeout=self.poll)
@@ -1062,6 +1064,12 @@ class Guard(QWidget):
 
     def set_shortcuts(self, value):
         self.shortcuts[:] = value  # the listener holds the same list object
+
+    def allow_asking(self):
+        """From now on the listener may start even if macOS has to ask for Input Monitoring."""
+        if self.hotkeys:
+            self.hotkeys.may_ask = True
+            self.hotkeys.start()
 
     def restart_hotkeys(self):
         if self.hotkeys:

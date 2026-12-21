@@ -354,7 +354,7 @@ class Editor(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setWindowTitle("Veil")
         self.setStyleSheet(STYLE)
-        self.image, self.coach = image, None
+        self.image, self.coach, self.glass = image, None, None
         self.scene = Scene(image)
         for f in findings:
             name = pretty(f["category"])
@@ -423,6 +423,9 @@ class Editor(QWidget):
 
     def showEvent(self, e):
         super().showEvent(e)
+        if self.glass is None:
+            from ui import apply_material
+            self.glass = apply_material(self, "menu", radius=24, dark=True)  # like macOS menus; Liquid Glass renders opaque on widget windows
         self.fade.start()
 
     def resizeEvent(self, e):
@@ -434,7 +437,10 @@ class Editor(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.setPen(QPen(QColor(255, 255, 255, 28), 1))
-        p.setBrush(QColor(PANEL))
+        panel = QColor(PANEL)
+        if self.glass:  # frosted glass behind: a light dark tint, so the desktop shows through
+            panel.setAlpha(60)
+        p.setBrush(panel)
         p.drawRoundedRect(QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5), 24, 24)
 
     def result(self) -> np.ndarray:
@@ -462,7 +468,7 @@ class Coach(QWidget):
         self.view, self.cancel, self.done = view, cancel, done
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.step, self.t, self.cycles = 0, 0.0, 0
-        self.pen_font = QFont("Permanent Marker", 21)
+        self.pen_font = QFont("Caveat", 30)
         self.anim = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=1300)
         self.anim.valueChanged.connect(self._tick)
         self.next = QPushButton("Next", editor)
@@ -601,7 +607,7 @@ class Coach(QWidget):
             ex = min(max(s.x(), target.left() + 14), target.right() - 14)
             e = QPointF(ex, target.top() - 10 if above else target.bottom() + 10)
             path = self._arrow_path(s, e)
-            pen = QPen(ink, 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+            pen = QPen(ink, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
             p.setPen(pen)
             n = int(90 * draw)
             if n > 1:
@@ -616,7 +622,7 @@ class Coach(QWidget):
                     p.drawLine(tip, tip - QPointF(v.x() * c - v.y() * si, v.x() * si + v.y() * c))
         if self.step == 1 and draw > 0:  # sketch of where to drag
             target = holes[0]
-            pen = QPen(ink, 2.4, Qt.PenStyle.DashLine, Qt.PenCapStyle.RoundCap)
+            pen = QPen(ink, 1.8, Qt.PenStyle.DashLine, Qt.PenCapStyle.RoundCap)
             p.setPen(pen)
             p.setOpacity(draw)
             p.drawRoundedRect(target, 6, 6)

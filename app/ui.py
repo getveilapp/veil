@@ -171,8 +171,9 @@ def _has_class(name: str) -> bool:
         return False
 
 
-def apply_material(view: QQuickView, kind: str) -> bool:
-    """Frosted glass behind the QML scene. kind: "window" (hidden title bar) or "popover". True if applied."""
+def apply_material(view, kind: str, radius: int = 18, dark: bool = False) -> bool:
+    """Frosted glass behind a window's content. kind: "window" (hidden title bar), "popover" or "menu" (frameless, rounded).
+    dark keeps it dark in light mode, for content drawn in light colors (the editor). True if applied."""
     if not MAC:
         if WIN:
             try:  # dark or light native title bar to match the system theme
@@ -192,10 +193,10 @@ def apply_material(view: QQuickView, kind: str) -> bool:
         glass = objc.lookUpClass("NSGlassEffectView") if kind == "popover" and _has_class("NSGlassEffectView") else None
         if glass:  # macOS 26: the system's Liquid Glass, like native menu bar extras
             fx = glass.alloc().initWithFrame_(content.frame())
-            fx.setCornerRadius_(18)
+            fx.setCornerRadius_(radius)
         else:
             fx = NSVisualEffectView.alloc().initWithFrame_(content.frame())
-            fx.setMaterial_(21 if kind == "window" else 6)  # underWindowBackground / popover
+            fx.setMaterial_({"window": 21, "popover": 6, "menu": 5}[kind])  # underWindowBackground / popover / menu
             fx.setBlendingMode_(0)  # behind window: blur the desktop
             fx.setState_(1)  # always active, even when the window isn't focused
         fx.setAutoresizingMask_(18)  # width + height sizable
@@ -206,9 +207,12 @@ def apply_material(view: QQuickView, kind: str) -> bool:
             window.setMovableByWindowBackground_(True)
         elif not glass:
             fx.setWantsLayer_(True)
-            fx.layer().setCornerRadius_(18)
+            fx.layer().setCornerRadius_(radius)
             fx.layer().setMasksToBounds_(True)
         fx.setFrame_(content.superview().bounds())  # after the style change, so it also covers the title bar strip
+        if dark:
+            from AppKit import NSAppearance
+            window.setAppearance_(NSAppearance.appearanceNamed_("NSAppearanceNameDarkAqua"))
         window.setOpaque_(False)
         window.setBackgroundColor_(NSColor.clearColor())
         window.setHasShadow_(True)

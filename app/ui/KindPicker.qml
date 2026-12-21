@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 // What Veil hides: one card per group, plus "Advanced" for single kinds. Used in onboarding and Settings.
 Column {
@@ -8,6 +9,8 @@ Column {
     property int columns: 2
     property real listHeight: 300  // advanced list scrolls inside this height
     property bool advanced: false
+    property real fade: 1   // groups lift away, the list rises in
+    property real lift: 0
     readonly property real cardWidth: (width - (columns - 1) * 10) / columns
     Theme { id: t }
     spacing: 14
@@ -15,8 +18,23 @@ Column {
     function offIn(g) { return g.kinds.filter(k => veil.kindsOff.indexOf(k.id) >= 0).length }
     function ids(g) { return g.kinds.map(k => k.id) }
 
+    SequentialAnimation {
+        id: swap
+        ParallelAnimation {
+            NumberAnimation { target: picker; property: "fade"; to: 0; duration: 170; easing.type: Easing.InCubic }
+            NumberAnimation { target: picker; property: "lift"; to: -16; duration: 170; easing.type: Easing.InCubic }
+        }
+        ScriptAction { script: { picker.advanced = !picker.advanced; picker.lift = 20 } }
+        ParallelAnimation {
+            NumberAnimation { target: picker; property: "fade"; to: 1; duration: 260; easing.type: Easing.OutCubic }
+            NumberAnimation { target: picker; property: "lift"; to: 0; duration: 320; easing.type: Easing.OutCubic }
+        }
+    }
+
     Flow {
         visible: !picker.advanced
+        opacity: picker.fade
+        transform: Translate { y: picker.lift }
         width: picker.width
         spacing: 10
         Repeater {
@@ -53,17 +71,27 @@ Column {
         }
     }
 
-    Flickable {
+    Item {
         visible: picker.advanced
+        opacity: picker.fade
+        transform: Translate { y: picker.lift }
         width: picker.width
+        height: flick.height
+
+    Flickable {
+        id: flick
+        width: parent.width
         height: Math.min(list.height, picker.listHeight)
         contentHeight: list.height
         interactive: contentHeight > height  // in Settings the page scrolls instead
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        // the last row fades out while there's more below
+        layer.enabled: interactive && !atYEnd
+        layer.effect: MultiEffect { maskEnabled: true; maskSource: fadeMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
         Column {
             id: list
-            width: parent.width
+            width: parent.width - (flick.interactive ? 18 : 0)
             spacing: 16
             Repeater {
                 model: veil.kindGroups
@@ -104,13 +132,40 @@ Column {
         }
     }
 
+    Rectangle {  // scroll bar, always shown so it's clear the list scrolls
+        visible: flick.interactive
+        anchors.right: parent.right
+        width: 4; height: flick.height; radius: 2
+        color: t.line
+        Rectangle {
+            width: parent.width; radius: 2; color: t.muted
+            height: Math.max(24, flick.visibleArea.heightRatio * parent.height)
+            y: flick.visibleArea.yPosition * (parent.height - height) / Math.max(0.001, 1 - flick.visibleArea.heightRatio)
+        }
+    }
+    Item {
+        id: fadeMask
+        width: flick.width; height: flick.height
+        visible: false; layer.enabled: true
+        Rectangle {
+            anchors.fill: parent
+            gradient: Gradient {
+                GradientStop { position: 0; color: "white" }
+                GradientStop { position: 1 - 56 / Math.max(56, fadeMask.height); color: "white" }
+                GradientStop { position: 1; color: "transparent" }
+            }
+        }
+    }
+    }
+
     Reveal {
         on: picker.on; delay: picker.base + 400
         width: link.implicitWidth; height: link.implicitHeight
         PillButton {
             id: link; small: true; kind: "ghost"
             text: picker.advanced ? "Back to groups" : "Advanced selections"
-            onClicked: picker.advanced = !picker.advanced
+            enabled: !swap.running
+            onClicked: t.motion ? swap.start() : picker.advanced = !picker.advanced
         }
     }
 }

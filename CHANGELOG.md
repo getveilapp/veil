@@ -9,6 +9,7 @@
 - An image already checked is not checked again when another app (like a dictation tool) puts it back on the clipboard
 - Veil stays off until the welcome tour reaches the practice screenshot
 - The practice screenshot opens the editor with a short handwritten walkthrough: switch a box, add one, the two buttons
+- The editor opens over full-screen apps instead of switching you to the desktop
 - `--scan` for scripts and CI: JSON output, exit 0 clean / 1 found / 2 error
 - IP addresses are caught when OCR reads a 0 as `O` or `@`
 - Step-by-step setup guide for macOS and Windows

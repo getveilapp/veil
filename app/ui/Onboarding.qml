@@ -23,6 +23,7 @@ Item {
         kick.restart()
         root.forceActiveFocus()
     }
+    function reset() { started = false }  // on close: pages settle out of sight, so the next open plays from the top
     function go(i) {
         if (i < 0 || i >= steps) return
         veil.stopRecording()
@@ -120,9 +121,12 @@ Item {
                             readonly property real full: line2.contentWidth + 16
                             x: x0; y: line2.height * 0.14; height: line2.height * 0.76; width: 0
                             radius: 8; color: t.accent
+                            Connections {  // back to "redacted" whenever the intro leaves, so a replay starts clean
+                                target: p0
+                                function onOnChanged() { if (!p0.on) { wipe.width = 0; wipe.x = wipe.x0; wipe.shown = !t.motion } }
+                            }
                             SequentialAnimation {
                                 running: p0.on && t.motion
-                                onStopped: if (!p0.on) { wipe.width = 0; wipe.shown = false }
                                 PauseAnimation { duration: 1000 }
                                 NumberAnimation { target: wipe; property: "width"; from: 0; to: wipe.full; duration: 380; easing.type: Easing.OutCubic }
                                 PropertyAction { target: wipe; property: "shown"; value: true }

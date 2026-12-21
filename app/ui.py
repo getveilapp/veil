@@ -559,6 +559,8 @@ class UI:
             self.backend.tour_step = 0
             self.guard.analyzer.jobs.put("warm")  # finish loading models now the animations are over
         try:
+            if name == "Onboarding":
+                self.views[name].rootObject().reset()
             still_open = any(v.isVisible() for n, v in self.views.items() if n != "Popover")
         except RuntimeError:  # windows already destroyed: the app is quitting
             return

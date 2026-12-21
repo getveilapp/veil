@@ -23,7 +23,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageGrab
-from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QThread, QTimer, QUrl,
+from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRect, QRectF, QSizeF, Qt, QThread, QTimer, QUrl,
                             QVariantAnimation, Signal)
 from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QFontDatabase, QFontMetricsF, QIcon, QImage, QPainter,
                            QPainterPath, QPen, QPixmap)
@@ -66,9 +66,18 @@ QPushButton#done { color: #18181b; background: #f4f4f5; }
 QPushButton#done:hover { background: #ffffff; }
 QPushButton#done:pressed { background: #d4d4d8; }
 QPushButton:focus { border-color: rgba(255, 255, 255, 0.55); }
-QPushButton#coach { min-height: 32px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.45); background: transparent; }
+QPushButton#coach { min-height: 32px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(24, 24, 28, 0.55); }
 QPushButton#coach:hover { background: rgba(255, 255, 255, 0.10); }
 """
+
+
+def over_full_screen(widget):
+    """macOS: open on the Space the user is on, even over a full-screen app, instead of
+    switching them to the desktop (move-to-active-space + full-screen-auxiliary)."""
+    if QApplication.platformName() == "cocoa":  # not in offscreen tests
+        import objc
+        win = objc.objc_object(c_void_p=int(widget.winId())).window()
+        win.setCollectionBehavior_(win.collectionBehavior() | 1 << 1 | 1 << 8)
 
 
 # ---------------------------------------------------------------- images
@@ -478,7 +487,8 @@ class Coach(QWidget):
         self.view, self.cancel, self.done = view, cancel, done
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.step, self.t, self.cycles = 0, 0.0, 0
-        self.pen_font = QFont("Caveat", 30)
+        self.frost = None  # blurred copy of what's behind Next, so its label reads over anything
+        self.pen_font = QFont("Caveat")
         self.anim = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=1300)
         self.anim.valueChanged.connect(self._tick)
         self.next = QPushButton("Next", editor)
@@ -503,13 +513,29 @@ class Coach(QWidget):
         self.t = v
         self.update()
 
+    def _frost(self):
+        """Blur what's under Next: shrink a grab of the screenshot, then scale it back up smoothly."""
+        if not self.next.isVisible():
+            return
+        vp = self.view.viewport()
+        r = QRect(vp.mapFrom(self.parentWidget(), self.next.pos()), self.next.size()).intersected(vp.rect())
+        if r.isEmpty():
+            self.frost = None
+            return
+        pm = vp.grab(r)
+        S, M = Qt.AspectRatioMode.IgnoreAspectRatio, Qt.TransformationMode.SmoothTransformation
+        small = pm.scaled(max(1, pm.width() // 12), max(1, pm.height() // 12), S, M)
+        self.frost = (QRectF(r.translated(vp.mapTo(self.parentWidget(), QPoint(0, 0)))), small.scaled(pm.size(), S, M))
+        self.update()
+
     def user(self, kind):
+        QTimer.singleShot(0, self._frost)
         if self.step == 0 and kind == "cycle":
             self.cycles += 1
-            if self.cycles == 2:  # seen blur and visible: now back to blackout
+            if self.cycles < 3:  # blackout -> visible -> blur: a new line each click
                 self.t = 0.0
                 self.anim.start()
-            elif self.cycles == 3:
+            else:
                 QTimer.singleShot(700, lambda: self.step == 0 and self.advance())
         elif self.step == 1 and kind == "add":
             QTimer.singleShot(500, lambda: self.step == 1 and self.advance())
@@ -523,6 +549,7 @@ class Coach(QWidget):
             self.deleteLater()
             return
         self.next.hide()
+        self.frost = None
         self.next.setText("Got it" if self.step == 2 else "Next")
         self.start_step()
 
@@ -539,45 +566,68 @@ class Coach(QWidget):
         r.moveTopLeft(at)
         return r
 
+    def _area(self):
+        """The visible part of the screenshot, where notes go."""
+        return self._rect(self.view.viewport()).intersected(self._scene_rect(self.view.sceneRect())).adjusted(10, 8, -10, -8)
+
+    def _free(self, r, avoid=(), area=None):
+        """r sits inside the screenshot (or area) and covers no box."""
+        boxes = [self._scene_rect(b.sceneBoundingRect()) for b in self.view.scene().boxes()]
+        return (area or self._area()).contains(r) and not any(b.adjusted(-6, -6, 6, 6).intersects(r) for b in [*boxes, *avoid])
+
     def _near(self, target, text):
-        """Put text above or below target, on the side with more room, nudged towards the middle."""
-        area = self._rect(self.view.viewport()).adjusted(16, 12, -16, -12)
+        """Put text above, below, left or right of target, wherever it covers no box. Steps the pen
+        down a size if nothing fits, so a busy screenshot still gets a readable note."""
+        area = self._area()
+        for size in (30, 26, 22):
+            self.pen_font.setPixelSize(size)
+            r = self._text_rect(text, QPointF())
+            w, h, c, g = r.width(), r.height(), target.center(), 36
+            lean = 60 if c.x() < area.center().x() else -60
+            for x, y in ((c.x() - w / 2 + lean, target.top() - g - h), (c.x() - w / 2 + lean, target.bottom() + g),
+                         (target.right() + g, c.y() - h / 2), (target.left() - g - w, c.y() - h / 2)):
+                r.moveTopLeft(QPointF(min(max(area.left(), x), area.right() - w), min(max(area.top(), y), area.bottom() - h)))
+                if self._free(r, [target]):
+                    return QRectF(r)
+        self.pen_font.setPixelSize(30)
         r = self._text_rect(text, QPointF())
-        below = target.center().y() < area.center().y()
-        x = target.center().x() - r.width() / 2 + (60 if target.center().x() < area.center().x() else -60)
-        y = target.bottom() + 70 if below else target.top() - 70 - r.height()
-        x = min(max(area.left(), x), area.right() - r.width())
-        y = min(max(area.top(), y), area.bottom() - r.height())
-        r.moveTopLeft(QPointF(x, y))
+        r.moveTopLeft(QPointF(area.left(), area.top() if c.y() > area.center().y() else area.bottom() - r.height()))
         return r
 
-    def _empty_spot(self):
-        """A part of the screenshot with no box on it, for the "drag here" sketch."""
-        scene = self.view.sceneRect()
-        boxes = [b.sceneBoundingRect() for b in self.view.scene().boxes()]
-        best, score = None, -1.0
-        for i in range(4):
-            for j in range(3):
-                cell = QRectF(scene.left() + scene.width() * i / 4, scene.top() + scene.height() * j / 3,
-                              scene.width() / 4, scene.height() / 3)
-                spot = cell.adjusted(cell.width() * 0.2, cell.height() * 0.3, -cell.width() * 0.2, -cell.height() * 0.3)
-                d = min([((b.center() - spot.center()).manhattanLength()) for b in boxes] or [1e9])
-                if not any(b.intersects(spot) for b in boxes) and d > score:
-                    best, score = spot, d
-        return self._scene_rect(best or scene.adjusted(scene.width() * 0.6, scene.height() * 0.6, -20, -20))
+    def _open_spot(self, text):
+        """The highest, rightmost place on the screenshot where text covers no box, at the largest pen that fits."""
+        area = self._area()
+        for size in (30, 26, 22):
+            self.pen_font.setPixelSize(size)
+            r = self._text_rect(text, QPointF())
+            y = area.top()
+            while y + r.height() <= area.bottom():
+                x = area.right() - r.width()
+                while x >= area.left():
+                    r.moveTopLeft(QPointF(x, y))
+                    if self._free(r):
+                        return QRectF(r), size
+                    x -= 12
+                y += 8
+        r.moveTopLeft(area.topLeft())
+        return QRectF(r), 22
 
     def notes(self):
         """(text, text rect, target rect) per note, and the rects left undimmed."""
+        self.pen_font.setPixelSize(30)
         if self.step == 0:
             boxes = sorted(self.view.scene().boxes(), key=lambda b: (b.sceneBoundingRect().top(), b.sceneBoundingRect().left()))
             target = self._scene_rect(boxes[0].sceneBoundingRect()) if boxes else self._rect(self.view.viewport())
-            text = ("Click a box to switch it\nblackout, blur, visible" if self.cycles < 2
-                    else "Once more to black\nit out again")
+            text = ("Click it now\nto make it\nvisible", "Click again\nto blur it",
+                    "Once more to\nblack it out\nagain")[min(self.cycles, 2)]
             return [(text, self._near(target, text), target)], [target]
-        if self.step == 1:
-            target = self._empty_spot()
-            text = "Missed something?\nDrag a box over it"
-            return [(text, self._near(target, text), target)], [target]
+        if self.step == 1:  # the whole screenshot is the target: drag anywhere
+            target = self._area().adjusted(-10, -8, 10, 8)
+            text = "Missed something? Drag a box over\nanything in the image. Try it now"
+            if not getattr(self, "_spot", None):
+                self._spot = self._open_spot(text)
+            self.pen_font.setPixelSize(self._spot[1])
+            return [(text, self._spot[0], None)], [target]
         done, cancel = self._rect(self.done), self._rect(self.cancel)
         b = self._text_rect("Keeps your\noriginal", QPointF())  # just above its button, leaning left
         b.moveBottomRight(QPointF(cancel.center().x() + 24, cancel.top() - 64))
@@ -593,6 +643,9 @@ class Coach(QWidget):
         length = max(1.0, (d.x() ** 2 + d.y() ** 2) ** 0.5)
         n = QPointF(-d.y(), d.x()) / length * (0.38 * length)
         path = QPainterPath(s)
+        if length < 90:  # too short to loop: a plain curve
+            path.quadTo(s + d / 2 + n / 2, e)
+            return path
         path.cubicTo(s + d * 1.3 + n, s - d * 0.3 + n, e)
         return path
 
@@ -607,6 +660,13 @@ class Coach(QWidget):
             hole.addRoundedRect(h.adjusted(-8, -8, 8, 8), min(26.0, h.height() / 2 + 8), min(26.0, h.height() / 2 + 8))
             dim = dim.subtracted(hole)
         p.fillPath(dim, QColor(8, 8, 12, int(130 * min(1.0, self.t * 4))))
+        if self.frost and self.next.isVisible():
+            pill = QPainterPath()
+            pill.addRoundedRect(QRectF(self.next.geometry()), 16, 16)
+            p.save()
+            p.setClipPath(pill)
+            p.drawPixmap(self.frost[0], self.frost[1], QRectF(self.frost[1].rect()))
+            p.restore()
 
         ink = QColor(TEXT)
         p.setFont(self.pen_font)
@@ -620,11 +680,18 @@ class Coach(QWidget):
             p.setPen(ink)
             p.drawText(r, Qt.AlignmentFlag.AlignLeft, text)
             p.restore()
-            above = r.center().y() < target.center().y()
-            sx = min(max(target.center().x(), r.left() + 24), r.right() - 24)
-            s = QPointF(sx, r.bottom() + 8 if above else r.top() - 8)
-            ex = min(max(s.x(), target.left() + 14), target.right() - 14)
-            e = QPointF(ex, target.top() - 10 if above else target.bottom() + 10)
+            if target is None:
+                continue
+            if r.right() < target.left() or r.left() > target.right():  # beside it
+                left = r.right() < target.left()
+                s = QPointF(r.right() + 8 if left else r.left() - 8, r.center().y())
+                e = QPointF(target.left() - 10 if left else target.right() + 10, target.center().y())
+            else:
+                above = r.center().y() < target.center().y()
+                sx = min(max(target.center().x(), r.left() + 24), r.right() - 24)
+                s = QPointF(sx, r.bottom() + 8 if above else r.top() - 8)
+                ex = min(max(s.x(), target.left() + 14), target.right() - 14)
+                e = QPointF(ex, target.top() - 10 if above else target.bottom() + 10)
             path = self._arrow_path(s, e)
             pen = QPen(ink, 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
             p.setPen(pen)
@@ -644,23 +711,26 @@ class Coach(QWidget):
             pen = QPen(ink, 1.8, Qt.PenStyle.DashLine, Qt.PenCapStyle.RoundCap)
             p.setPen(pen)
             p.setOpacity(draw)
-            p.drawRoundedRect(target, 6, 6)
+            p.drawRoundedRect(target.adjusted(4, 4, -4, -4), 10, 10)
             p.setOpacity(1)
         p.end()
         if not self.ready.isActive() and self.t >= 0.9 and not self.next.isVisible():
             self.next.adjustSize()
             w, h = self.next.width(), self.next.height()
-            if self.step < 2:  # beside the note, or under it if there's no room
-                r = notes[0][1]
-                x, y = r.right() + 24, r.center().y() - h / 2
-                if x + w > self.width() - 24:
-                    x, y = r.left(), r.bottom() + 14
-            else:  # left of "Keeps your original"
-                r = notes[1][1]
-                x, y = r.left() - w - 32, r.center().y() - h / 2
+            r = notes[0][1]
+            spots = ((r.right() + 24, r.center().y() - h / 2), (r.left(), r.bottom() + 14), (r.left(), r.top() - h - 14),
+                     (r.left() - w - 24, r.center().y() - h / 2))
+            if self.step == 2:  # left of a note, clear of the buttons
+                spots = [(n.left() - w - 32, n.center().y() - h / 2) for _, n, _ in reversed(notes)]
+            x, y = spots[0]
+            for at in spots:
+                if self._free(QRectF(QPointF(*at), QSizeF(w, h)), holes, QRectF(self.rect())):
+                    x, y = at
+                    break
             self.next.move(int(x), int(y))
             self.next.show()
             self.next.raise_()
+            QTimer.singleShot(0, self._frost)
 
 
 # ---------------------------------------------------------------- status at the bottom of the screen
@@ -674,6 +744,7 @@ class Toast(QWidget):
         self.setAttribute(A.WA_ShowWithoutActivating)
         self.setAttribute(A.WA_TranslucentBackground)
         self.setAttribute(A.WA_MacAlwaysShowToolWindow)  # macOS hides tool windows of inactive apps
+        over_full_screen(self)
         self.setFixedHeight(52)
         self.clean, self.text, self.angle = False, "", 0
         font = self.font()
@@ -1074,6 +1145,7 @@ class Guard(QWidget):
 
     def open_editor(self, image, findings, errors, coach=False):
         ed = Editor(image, findings, errors, coach)
+        over_full_screen(ed)
         ed.accepted.connect(self.finish)
         ed.closed.connect(self.editors.remove)
         self.editors.append(ed)

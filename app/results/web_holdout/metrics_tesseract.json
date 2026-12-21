@@ -1,0 +1,501 @@
+{
+  "ocr_engine": "tesseract",
+  "images": 30,
+  "summary": {
+    "regex": {
+      "precision": 1.0,
+      "recall": 0.303,
+      "f1": 0.465,
+      "fully_redacted_rate": 0.217,
+      "false_positive_rate": 0.0,
+      "gt_regions": 198,
+      "findings": 62
+    },
+    "regex+ner": {
+      "precision": 0.946,
+      "recall": 0.702,
+      "f1": 0.806,
+      "fully_redacted_rate": 0.49,
+      "false_positive_rate": 0.005,
+      "gt_regions": 198,
+      "findings": 149
+    },
+    "regex+ner+classifier": {
+      "precision": 0.94,
+      "recall": 0.702,
+      "f1": 0.804,
+      "fully_redacted_rate": 0.49,
+      "false_positive_rate": 0.014,
+      "gt_regions": 198,
+      "findings": 150
+    }
+  },
+  "latency_seconds": {
+    "ocr": {
+      "mean": 0.197,
+      "median": 0.181
+    },
+    "regex": {
+      "mean": 0.0,
+      "median": 0.0
+    },
+    "ner": {
+      "mean": 0.013,
+      "median": 0.013
+    },
+    "classifier": {
+      "mean": 0.001,
+      "median": 0.001
+    },
+    "merge": {
+      "mean": 0.002,
+      "median": 0.001
+    },
+    "total": {
+      "mean": 0.212,
+      "median": 0.198
+    }
+  },
+  "recall_by_category": {
+    "access_code": "0/2",
+    "address": "18/34",
+    "bank_account": "2/2",
+    "card_expiry": "0/2",
+    "credit_card": "2/2",
+    "date_of_birth": "0/2",
+    "email": "24/24",
+    "name": "61/86",
+    "organization": "0/10",
+    "password": "0/2",
+    "phone": "24/24",
+    "ssn": "8/8"
+  },
+  "safe_images_with_any_finding": "0/2",
+  "per_image": [
+    {
+      "image": "article_s3_dark1x.png",
+      "type": "article",
+      "gt": 0,
+      "detected": 0,
+      "fully_redacted": 0,
+      "preds": 0,
+      "tp_preds": 0,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "article_s3_light2x.png",
+      "type": "article",
+      "gt": 0,
+      "detected": 0,
+      "fully_redacted": 0,
+      "preds": 0,
+      "tp_preds": 0,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "chat_s3_dark1x.png",
+      "type": "chat",
+      "gt": 11,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 5,
+      "tp_preds": 5,
+      "missed": [
+        "Daniel Gardner",
+        "Daniel Gardner",
+        "385 Fisher Track",
+        "Brenda Leonard",
+        "ftXTvjQVYEvq",
+        "Emily Ramirez"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "chat_s3_light2x.png",
+      "type": "chat",
+      "gt": 11,
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 8,
+      "tp_preds": 7,
+      "missed": [
+        "385 Fisher Track",
+        "Brenda Leonard",
+        "Brenda Leonard",
+        "ftXTvjQVYEvq"
+      ],
+      "false_positives": [
+        "hey, can you send me the wifi password? 2,"
+      ]
+    },
+    {
+      "image": "checkout_s3_dark1x.png",
+      "type": "form",
+      "gt": 7,
+      "detected": 4,
+      "fully_redacted": 3,
+      "preds": 5,
+      "tp_preds": 5,
+      "missed": [
+        "08/28",
+        "817",
+        "109 Williams Curve"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "checkout_s3_light2x.png",
+      "type": "form",
+      "gt": 7,
+      "detected": 4,
+      "fully_redacted": 1,
+      "preds": 5,
+      "tp_preds": 5,
+      "missed": [
+        "08/28",
+        "817",
+        "109 Williams Curve"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "email_s3_dark1x.png",
+      "type": "email",
+      "gt": 10,
+      "detected": 8,
+      "fully_redacted": 8,
+      "preds": 8,
+      "tp_preds": 8,
+      "missed": [
+        "Alvarez-Avery",
+        "19080 Ramos Trail Apt. 467"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "email_s3_light2x.png",
+      "type": "email",
+      "gt": 10,
+      "detected": 8,
+      "fully_redacted": 1,
+      "preds": 8,
+      "tp_preds": 8,
+      "missed": [
+        "Alvarez-Avery",
+        "19080 Ramos Trail Apt. 467"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "inbox_s3_dark1x.png",
+      "type": "inbox",
+      "gt": 9,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 8,
+      "tp_preds": 5,
+      "missed": [
+        "Kristopher Khan",
+        "Stephanie Jones",
+        "Sherri Salinas",
+        "Sheila Cisneros"
+      ],
+      "false_positives": [
+        "Lunch",
+        "Re",
+        "Photos"
+      ]
+    },
+    {
+      "image": "inbox_s3_light2x.png",
+      "type": "inbox",
+      "gt": 9,
+      "detected": 6,
+      "fully_redacted": 4,
+      "preds": 11,
+      "tp_preds": 6,
+      "missed": [
+        "Kristopher Khan",
+        "Stephanie Jones",
+        "Sheila Cisneros"
+      ],
+      "false_positives": [
+        "Lunch",
+        "Re",
+        "Photos",
+        "AF",
+        "Photos"
+      ]
+    },
+    {
+      "image": "order_s3_dark1x.png",
+      "type": "order",
+      "gt": 4,
+      "detected": 3,
+      "fully_redacted": 3,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "1549 Brown Locks Suite 952"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "order_s3_light2x.png",
+      "type": "order",
+      "gt": 4,
+      "detected": 3,
+      "fully_redacted": 1,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "1549 Brown Locks Suite 952"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s0_dark1x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [
+        "Pittman and Sons",
+        "15736 Audrey Bridge"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s0_light2x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [
+        "Pittman and Sons",
+        "15736 Audrey Bridge"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s1_dark1x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 3,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Joshua Walter",
+        "Vang, Howard and Stanley",
+        "95530 Kenneth Centers Suite 714"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s1_light2x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 2,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Joshua Walter",
+        "Vang, Howard and Stanley",
+        "95530 Kenneth Centers Suite 714"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s2_dark1x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [
+        "Billy Clark",
+        "Young LLC"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s2_light2x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 4,
+      "fully_redacted": 3,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [
+        "Billy Clark",
+        "Young LLC"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s3_dark1x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 3,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Robin Cook",
+        "Harris Ltd",
+        "856 Rachael Mission"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "profile_s3_light2x.png",
+      "type": "profile",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 0,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Robin Cook",
+        "Harris Ltd",
+        "856 Rachael Mission"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "settings_s3_dark1x.png",
+      "type": "form",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 3,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Monica Lambert",
+        "11/05/1981",
+        "5003 Alec Track"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "settings_s3_light2x.png",
+      "type": "form",
+      "gt": 6,
+      "detected": 3,
+      "fully_redacted": 2,
+      "preds": 3,
+      "tp_preds": 3,
+      "missed": [
+        "Monica Lambert",
+        "11/05/1981",
+        "5003 Alec Track"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s0_dark1x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 7,
+      "fully_redacted": 3,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s0_light2x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 7,
+      "fully_redacted": 3,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s1_dark1x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s1_light2x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 7,
+      "fully_redacted": 2,
+      "preds": 7,
+      "tp_preds": 7,
+      "missed": [],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s2_dark1x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 6,
+      "fully_redacted": 6,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [
+        "Kimberly Cruz"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s2_light2x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 6,
+      "fully_redacted": 2,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [
+        "Kimberly Cruz"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s3_dark1x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 6,
+      "fully_redacted": 6,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [
+        "Alexander Barnes"
+      ],
+      "false_positives": []
+    },
+    {
+      "image": "ticket_s3_light2x.png",
+      "type": "ticket",
+      "gt": 7,
+      "detected": 6,
+      "fully_redacted": 2,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [
+        "Alexander Barnes"
+      ],
+      "false_positives": []
+    }
+  ]
+}

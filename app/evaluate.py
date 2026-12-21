@@ -74,6 +74,12 @@ def score_image(gt, findings, items, shape):
         "missed": [r["text"] for r, d in zip(gt, detected) if not d],
         "false_positives": [f["text"] for f, ok in zip(findings, tp_pred) if not ok],
         "per_category": [(r["category"], d) for r, d in zip(gt, detected)],
+        # failure dump: what OCR read under each miss, and which detector fired on each false alarm
+        "miss_detail": [{"text": r["text"], "category": r["category"], "coverage": round(c, 2),
+                         "ocr": [it["text"] for it in items if inter(it["box"], r["box"]) > 0]}
+                        for r, d, c in zip(gt, detected, cov) if not d],
+        "fp_detail": [{"text": f["text"], "category": f["category"], "sources": f["sources"]}
+                      for f, ok in zip(findings, tp_pred) if not ok],
     }
 
 
@@ -175,6 +181,15 @@ def main():
     for r in per_image:
         lines.append(f"| {r['image']} | {r['type']} | {r['detected']}/{r['gt']} | {r['fully_redacted']}/{r['gt']} | "
                      f"{'; '.join(r['missed']) or '-'} | {'; '.join(r['false_positives']) or '-'} |")
+    fails = [f"# Failures ({len(annotations)} screenshots, OCR: {engine}, all detectors)", ""]
+    for r in per_image:
+        if r["miss_detail"] or r["fp_detail"]:
+            fails.append(f"## {r['image']}")
+            fails += [f"- MISS {m['category']}: `{m['text']}` (covered {m['coverage']:.0%}), OCR read: "
+                      f"{' | '.join(f'`{o}`' for o in m['ocr']) or 'nothing'}" for m in r["miss_detail"]]
+            fails += [f"- FALSE ALARM {f['category']} via {'+'.join(f['sources'])}: `{f['text']}`" for f in r["fp_detail"]]
+            fails.append("")
+    (out / f"failures_{engine}.md").write_text("\n".join(fails) + "\n")
     md = "\n".join(lines)
     (out / f"metrics_{engine}.md").write_text(md + "\n")
     print(md)

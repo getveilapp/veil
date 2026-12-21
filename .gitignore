@@ -18,3 +18,7 @@ app/models/
 packaging/vendor/
 build/
 dist/
+
+# Benchmark: eyeball renders and your own private test screenshots
+app/data/web/check/
+app/data/mine/

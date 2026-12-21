@@ -19,6 +19,7 @@ Item {
         started = false
         step = veil.takeResumeStep()  // after "quit and reopen" for a permission, come back to that page
         veil.practiceArmed = (step === 3)
+        veil.setTourStep(step)
         kick.restart()
         root.forceActiveFocus()
     }
@@ -27,6 +28,7 @@ Item {
         veil.stopRecording()
         step = i
         veil.practiceArmed = (i === 3)
+        veil.setTourStep(i)
     }
     function next() { step === steps - 1 ? veil.finishOnboarding() : go(step + 1) }
 

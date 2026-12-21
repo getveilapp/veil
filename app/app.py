@@ -23,9 +23,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageGrab
-from PySide6.QtCore import QEasingCurve, QPointF, QPropertyAnimation, QRectF, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QFontDatabase, QIcon, QImage, QPainter, QPainterPath,
-                           QPen, QPixmap)
+from PySide6.QtCore import (QEasingCurve, QPoint, QPointF, QPropertyAnimation, QRectF, Qt, QThread, QTimer, QUrl,
+                            QVariantAnimation, Signal)
+from PySide6.QtGui import (QAction, QColor, QCursor, QFont, QFontDatabase, QFontMetricsF, QIcon, QImage, QPainter,
+                           QPainterPath, QPen, QPixmap)
 from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsItem, QGraphicsRectItem, QGraphicsScene,
                                QGraphicsView, QHBoxLayout, QLabel, QMenu, QPushButton, QSystemTrayIcon,
                                QVBoxLayout, QWidget)
@@ -63,6 +64,8 @@ QPushButton#done { color: #f3f1fb; background: #5359bb; }
 QPushButton#done:hover { background: #6267c9; }
 QPushButton#done:pressed { background: #474ca6; }
 QPushButton:focus { border-color: #dabbe9; }
+QPushButton#coach { color: #202129; background: #dabbe9; min-height: 32px; border-radius: 16px; }
+QPushButton#coach:hover { background: #e6cff0; }
 """
 
 
@@ -189,6 +192,8 @@ class Box(QGraphicsRectItem):
     def cycle(self):
         self.mode = MODES[(MODES.index(self.mode) + 1) % len(MODES)]
         self.update()
+        if self.scene().on_user:
+            self.scene().on_user("cycle")
 
     def itemChange(self, change, value):
         if change == QGraphicsItem.GraphicsItemChange.ItemPositionChange:  # stay inside the image
@@ -242,6 +247,7 @@ class Scene(QGraphicsScene):
     def __init__(self, image):
         super().__init__()
         self.image, self._start, self._draft = image, None, None
+        self.on_user = None  # called with "cycle" or "add" (the walkthrough listens)
         h, w = image.shape[:2]
         self.setSceneRect(0, 0, w, h)
         self.addPixmap(QPixmap.fromImage(to_qimage(image)))
@@ -275,6 +281,8 @@ class Scene(QGraphicsScene):
         self._draft = self._start = None
         if r.width() >= MIN_BOX and r.height() >= MIN_BOX:
             self.addItem(Box(self.image, [r.left(), r.top(), r.right(), r.bottom()]))
+            if self.on_user:
+                self.on_user("add")
 
 
 class View(QGraphicsView):
@@ -340,13 +348,13 @@ class Editor(QWidget):
     accepted = Signal(object)  # redacted image
     closed = Signal(object)
 
-    def __init__(self, image, findings, errors=()):
+    def __init__(self, image, findings, errors=(), coach=False):
         super().__init__(None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setWindowTitle("Veil")
         self.setStyleSheet(STYLE)
-        self.image = image
+        self.image, self.coach = image, None
         self.scene = Scene(image)
         for f in findings:
             name = pretty(f["category"])
@@ -411,10 +419,16 @@ class Editor(QWidget):
         self.resize(int(min(max(w / dpr + 44, 760), area.width() * 0.9)),
                     int(min(max(h / dpr + 170, 340), area.height() * 0.9)))
         self.move(area.center() - self.rect().center())
+        self.coach = Coach(self, view, cancel, done) if coach and findings else None
 
     def showEvent(self, e):
         super().showEvent(e)
         self.fade.start()
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if self.coach:
+            self.coach.setGeometry(self.rect())
 
     def paintEvent(self, e):
         p = QPainter(self)
@@ -436,6 +450,192 @@ class Editor(QWidget):
     def closeEvent(self, e):
         self.closed.emit(self)
         super().closeEvent(e)
+
+
+class Coach(QWidget):
+    """Marker-pen walkthrough over the editor, for the practice screenshot in the welcome tour:
+    click a box, drag a new one, what the two buttons do. Clicks go through to the editor;
+    each step moves on when the user does it, or with Next."""
+
+    def __init__(self, editor, view, cancel, done):
+        super().__init__(editor)
+        self.view, self.cancel, self.done = view, cancel, done
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.step, self.t, self.cycles = 0, 0.0, 0
+        self.pen_font = QFont("Permanent Marker", 21)
+        self.anim = QVariantAnimation(self, startValue=0.0, endValue=1.0, duration=1300)
+        self.anim.valueChanged.connect(self._tick)
+        self.next = QPushButton("Next", editor)
+        self.next.setObjectName("coach")
+        self.next.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.next.clicked.connect(self.advance)
+        editor.scene.on_user = self.user
+        editor.scene.changed.connect(lambda *_: self.update())
+        self.setGeometry(editor.rect())
+        self.raise_()
+        self.next.raise_()
+        self.next.hide()
+        QTimer.singleShot(450, self.anim.start)
+
+    def _tick(self, v):
+        self.t = v
+        self.update()
+
+    def user(self, kind):
+        if self.step == 0 and kind == "cycle":
+            self.cycles += 1
+            if self.cycles == 2:  # seen blur and visible: on to the next step
+                QTimer.singleShot(700, lambda: self.step == 0 and self.advance())
+        elif self.step == 1 and kind == "add":
+            QTimer.singleShot(500, lambda: self.step == 1 and self.advance())
+
+    def advance(self):
+        self.step += 1
+        if self.step > 2:
+            self.parent().coach = None
+            self.next.deleteLater()
+            self.view.scene().on_user = None
+            self.deleteLater()
+            return
+        self.next.hide()
+        self.next.setText("Got it" if self.step == 2 else "Next")
+        self.t = 0.0
+        self.anim.start()
+
+    # ---- layout, in this widget's coordinates
+    def _rect(self, widget):
+        return QRectF(widget.mapTo(self.parentWidget(), QPoint(0, 0)), widget.size().toSizeF())  # same coords as ours
+
+    def _scene_rect(self, r):
+        return QRectF(self.view.mapFromScene(r).boundingRect()).translated(self.view.viewport().mapTo(self.parentWidget(), QPoint(0, 0)).toPointF())
+
+    def _text_rect(self, text, at):
+        m = QFontMetricsF(self.pen_font)
+        r = m.boundingRect(QRectF(0, 0, 600, 400), Qt.AlignmentFlag.AlignLeft, text)
+        r.moveTopLeft(at)
+        return r
+
+    def _near(self, target, text):
+        """Put text above or below target, on the side with more room, nudged towards the middle."""
+        area = self._rect(self.view.viewport()).adjusted(16, 12, -16, -12)
+        r = self._text_rect(text, QPointF())
+        below = target.center().y() < area.center().y()
+        x = target.center().x() - r.width() / 2 + (60 if target.center().x() < area.center().x() else -60)
+        y = target.bottom() + 70 if below else target.top() - 70 - r.height()
+        x = min(max(area.left(), x), area.right() - r.width())
+        y = min(max(area.top(), y), area.bottom() - r.height())
+        r.moveTopLeft(QPointF(x, y))
+        return r
+
+    def _empty_spot(self):
+        """A part of the screenshot with no box on it, for the "drag here" sketch."""
+        scene = self.view.sceneRect()
+        boxes = [b.sceneBoundingRect() for b in self.view.scene().boxes()]
+        best, score = None, -1.0
+        for i in range(4):
+            for j in range(3):
+                cell = QRectF(scene.left() + scene.width() * i / 4, scene.top() + scene.height() * j / 3,
+                              scene.width() / 4, scene.height() / 3)
+                spot = cell.adjusted(cell.width() * 0.2, cell.height() * 0.3, -cell.width() * 0.2, -cell.height() * 0.3)
+                d = min([((b.center() - spot.center()).manhattanLength()) for b in boxes] or [1e9])
+                if not any(b.intersects(spot) for b in boxes) and d > score:
+                    best, score = spot, d
+        return self._scene_rect(best or scene.adjusted(scene.width() * 0.6, scene.height() * 0.6, -20, -20))
+
+    def notes(self):
+        """(text, text rect, target rect) per note, and the rects left undimmed."""
+        if self.step == 0:
+            boxes = sorted(self.view.scene().boxes(), key=lambda b: (b.sceneBoundingRect().top(), b.sceneBoundingRect().left()))
+            target = self._scene_rect(boxes[0].sceneBoundingRect()) if boxes else self._rect(self.view.viewport())
+            text = "Click a box to switch it\nblackout, blur, visible"
+            return [(text, self._near(target, text), target)], [target]
+        if self.step == 1:
+            target = self._empty_spot()
+            text = "Missed something?\nDrag a box over it"
+            return [(text, self._near(target, text), target)], [target]
+        done, cancel = self._rect(self.done), self._rect(self.cancel)
+        a = self._text_rect("Copies the clean\nimage, ready to paste", QPointF())
+        a.moveBottomRight(QPointF(done.right(), done.top() - 64))
+        b = self._text_rect("Keeps your\noriginal", QPointF())
+        b.moveBottomRight(QPointF(min(cancel.center().x() - 10, a.left() - 24), done.top() - 34))
+        return [("Copies the clean\nimage, ready to paste", a, done), ("Keeps your\noriginal", b, cancel)], [done, cancel]
+
+    # ---- drawing
+    @staticmethod
+    def _arrow_path(s, e):
+        """A hand-drawn arrow with a little loop in the middle."""
+        d = e - s
+        length = max(1.0, (d.x() ** 2 + d.y() ** 2) ** 0.5)
+        n = QPointF(-d.y(), d.x()) / length * (0.5 * length)
+        path = QPainterPath(s)
+        path.cubicTo(s + d * 1.3 + n, s - d * 0.3 + n, e)
+        return path
+
+    def paintEvent(self, ev):
+        notes, holes = self.notes()
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        dim = QPainterPath()
+        dim.addRoundedRect(QRectF(self.rect()), 24, 24)
+        for h in holes:
+            hole = QPainterPath()
+            hole.addRoundedRect(h.adjusted(-8, -8, 8, 8), min(26.0, h.height() / 2 + 8), min(26.0, h.height() / 2 + 8))
+            dim = dim.subtracted(hole)
+        p.fillPath(dim, QColor(8, 8, 12, int(130 * min(1.0, self.t * 4))))
+
+        ink = QColor(LILAC)
+        p.setFont(self.pen_font)
+        write = min(1.0, self.t / 0.45)  # text writes on, then the arrow draws
+        draw = max(0.0, min(1.0, (self.t - 0.4) / 0.5))
+        for text, r, target in notes:
+            p.save()
+            p.setClipRect(QRectF(r.left() - 4, r.top() - 8, (r.width() + 8) * write, r.height() + 16))
+            p.setPen(QColor(0, 0, 0, 150))
+            p.drawText(r.translated(0, 2), Qt.AlignmentFlag.AlignLeft, text)
+            p.setPen(ink)
+            p.drawText(r, Qt.AlignmentFlag.AlignLeft, text)
+            p.restore()
+            above = r.center().y() < target.center().y()
+            sx = min(max(target.center().x(), r.left() + 24), r.right() - 24)
+            s = QPointF(sx, r.bottom() + 8 if above else r.top() - 8)
+            ex = min(max(s.x(), target.left() + 14), target.right() - 14)
+            e = QPointF(ex, target.top() - 10 if above else target.bottom() + 10)
+            path = self._arrow_path(s, e)
+            pen = QPen(ink, 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin)
+            p.setPen(pen)
+            n = int(90 * draw)
+            if n > 1:
+                p.drawPolyline([path.pointAtPercent(i / 90) for i in range(n + 1)])
+            if draw >= 1:
+                tip, back = path.pointAtPercent(1.0), path.pointAtPercent(0.93)
+                v = tip - back
+                vl = max(1.0, (v.x() ** 2 + v.y() ** 2) ** 0.5)
+                v = v / vl * 15
+                for sign in (1, -1):  # two strokes, rotated about 30 degrees either way
+                    c, si = 0.866, 0.5 * sign
+                    p.drawLine(tip, tip - QPointF(v.x() * c - v.y() * si, v.x() * si + v.y() * c))
+        if self.step == 1 and draw > 0:  # sketch of where to drag
+            target = holes[0]
+            pen = QPen(ink, 2.4, Qt.PenStyle.DashLine, Qt.PenCapStyle.RoundCap)
+            p.setPen(pen)
+            p.setOpacity(draw)
+            p.drawRoundedRect(target, 6, 6)
+            p.setOpacity(1)
+        p.end()
+        if self.t >= 0.9 and not self.next.isVisible():
+            self.next.adjustSize()
+            w, h = self.next.width(), self.next.height()
+            if self.step < 2:  # beside the note, or under it if there's no room
+                r = notes[0][1]
+                x, y = r.right() + 24, r.center().y() - h / 2
+                if x + w > self.width() - 24:
+                    x, y = r.left(), r.bottom() + 14
+            else:  # left of "Keeps your original"
+                r = notes[1][1]
+                x, y = r.left() - w - 32, r.center().y() - h / 2
+            self.next.move(int(x), int(y))
+            self.next.show()
+            self.next.raise_()
 
 
 # ---------------------------------------------------------------- status at the bottom of the screen
@@ -661,6 +861,7 @@ class Guard(QWidget):
         super().__init__()
         from ui import UI, Prefs  # Qt Quick loads only for the tray app, not for --scan
         self.editors, self.armed_until, self.always_open, self.paused = [], 0.0, False, False
+        self.nudged = False  # told once per launch that the tour must be finished first
         self.prefs = Prefs()
         self.shortcuts = self.prefs.shortcuts()
         self.toast, self.pending = Toast(), 0
@@ -702,7 +903,8 @@ class Guard(QWidget):
         self.menu.addAction(QAction(f"Veil {__version__}", self, enabled=False))
         self.menu.addSeparator()
         self.menu.addAction(self.pause_action)
-        self.menu.addAction(QAction("Check clipboard now", self, triggered=lambda: self.check(asked=True)))
+        self.menu.addAction(QAction("Check clipboard now", self,
+                                    triggered=lambda: self.active() and self.check(asked=True)))
         self.menu.addSeparator()
         self.menu.addAction(QAction("Settings…", self, triggered=self.ui.show_settings))
         self.menu.addAction(QAction("Replay Welcome Tour", self, triggered=self.ui.show_onboarding))
@@ -710,6 +912,7 @@ class Guard(QWidget):
         self.menu.addAction(QAction("Quit Veil", self, triggered=QApplication.quit))
         self.tray = QSystemTrayIcon(self.tray_icon(), self)
         self.tray.setToolTip("Veil")
+        self.tray.messageClicked.connect(lambda: self.active() or self.ui.show_onboarding())
         self.tray.activated.connect(self.tray_clicked)  # no setContextMenu: on macOS it would take every click
         self.tray.show()
 
@@ -781,8 +984,18 @@ class Guard(QWidget):
         if self.tray:
             self.tray.showMessage("Veil", text, QSystemTrayIcon.MessageIcon.Warning, 8000)
 
+    def active(self):
+        """Veil works once the welcome tour is done, or has reached its practice screenshot."""
+        if self.prefs.get("hasCompletedOnboarding", False) or not self.ui:
+            return True
+        if self.ui.backend.tour_step < 3 and not self.nudged:
+            self.nudged = True
+            self.tray.showMessage("Veil", "Finish the welcome tour to turn Veil on. Click here to open it.",
+                                  QSystemTrayIcon.MessageIcon.Information, 8000)
+        return self.ui.backend.tour_step >= 3
+
     def arm(self):
-        if self.paused:
+        if self.paused or not self.active():
             return
         self.armed_until = time.monotonic() + ARM_SECONDS
 
@@ -799,6 +1012,8 @@ class Guard(QWidget):
         key = clipboard_image_key()
         if key is None or key in self.seen:
             return  # no image yet (stay armed: the screenshot may still be coming), or one already checked
+        if not self.active():
+            return
         self.seen.append(key)
         self.armed_until = 0.0
         self.check()
@@ -829,10 +1044,11 @@ class Guard(QWidget):
         if self.ui:
             self.ui.backend.on_checked(len(result["findings"]))
         if flagged or self.always_open:
-            self.open_editor(image, result["findings"], result["errors"])
+            self.open_editor(image, result["findings"], result["errors"],
+                             coach=bool(self.ui and self.ui.backend.practiceArmed))
 
-    def open_editor(self, image, findings, errors):
-        ed = Editor(image, findings, errors)
+    def open_editor(self, image, findings, errors, coach=False):
+        ed = Editor(image, findings, errors, coach)
         ed.accepted.connect(self.finish)
         ed.closed.connect(self.editors.remove)
         self.editors.append(ed)

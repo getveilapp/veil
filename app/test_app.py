@@ -69,7 +69,7 @@ assert (app.to_bgr(Image.new("RGBA", (4, 4), (0, 0, 0, 0))) == 255).all()
 app.clipboard_counter, app.CLEAN_MS = (lambda: 0), 50
 app.Analyzer.start = lambda self: None
 guard = app.Guard(tray=False)
-guard.open_editor = lambda *a: None
+guard.open_editor = lambda *a, **k: None
 toast, ok = guard.toast, {"findings": [], "errors": []}
 toast.hide_later.setInterval(50)
 guard.check(image)
@@ -97,6 +97,24 @@ for key in ["shot-1", None, "shot-1", "shot-2"]:  # screenshot, dictated text, o
     app.clipboard_image_key = lambda key=key: key
     guard.poll()
 assert len(checked) == 2, checked
+
+# Veil stays off until the welcome tour reaches its practice screenshot, and says so once
+from types import SimpleNamespace
+told = []
+guard.prefs = SimpleNamespace(get=lambda key, default: False if key == "hasCompletedOnboarding" else default)
+guard.ui = SimpleNamespace(backend=SimpleNamespace(tour_step=1))
+guard.tray = SimpleNamespace(showMessage=lambda *a: told.append(a))
+assert not guard.active() and not guard.active() and len(told) == 1
+guard.ui.backend.tour_step = 3
+assert guard.active()
+guard.ui = guard.tray = None
+
+# the practice walkthrough: three steps, then it's gone
+ed = app.Editor(image, [{"box": [2, 2, 40, 20], "label": "sensitive", "category": "email"}], coach=True)
+for _ in range(3):
+    ed.coach.advance()
+assert ed.coach is None
+ed.close()
 
 # a crashing detector is reported, not treated as "nothing found"
 class Broken:

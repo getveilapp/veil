@@ -242,6 +242,7 @@ class Backend(QObject):
         self._input, self._clipboard = self._input_now(), screenshots_to_clipboard()
         self.tapKey.connect(self._record)
         self._recording, self._practice_armed, self._practice = False, False, 0
+        self.tour_step = 0
         self.material = False
         hints = QGuiApplication.styleHints()
         hints.colorSchemeChanged.connect(lambda *_: self.darkChanged.emit())
@@ -399,6 +400,10 @@ class Backend(QObject):
             self.practiceChanged.emit()
         self.statsChanged.emit()
 
+    @Slot(int)
+    def setTourStep(self, step):  # Veil turns on once the tour reaches the practice screenshot
+        self.tour_step = step
+
     @Slot()
     def simulatePractice(self):  # previews only
         self._practice = 3
@@ -547,6 +552,7 @@ class UI:
             return
         if name == "Onboarding":
             self.backend.practiceArmed = False
+            self.backend.tour_step = 0
             self.guard.analyzer.jobs.put("warm")  # finish loading models now the animations are over
         try:
             still_open = any(v.isVisible() for n, v in self.views.items() if n != "Popover")

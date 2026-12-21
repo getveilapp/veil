@@ -6,7 +6,10 @@ more accurate on screenshots and ~35x faster on CPU than EasyOCR (see
 results/). EasyOCR is still supported. Both run locally. Returns one OCRItem
 per text line/phrase.
 
-Set VEIL_OCR=tesseract or =easyocr to force an engine.
+On macOS the default is Apple's Vision framework (the OCR behind Live Text): more accurate on UI
+text, built into the OS, and also in-memory only.
+
+Set VEIL_OCR=vision, =tesseract or =easyocr to force an engine.
 """
 import csv
 import os
@@ -52,6 +55,12 @@ def _easyocr_reader():
 def _engine() -> str:
     if ENGINE != "auto":
         return ENGINE
+    if sys.platform == "darwin":
+        try:
+            import Vision  # noqa: F401
+            return "vision"
+        except ImportError:
+            pass
     import shutil
     if TESSERACT_CMD or shutil.which("tesseract"):
         return "tesseract"
@@ -182,7 +191,35 @@ def _tesseract(gray, scale) -> list[OCRItem]:
     return items
 
 
+def _vision(image: np.ndarray) -> list[OCRItem]:
+    """Apple Vision text recognition, one OCRItem per line. The PNG is encoded in memory only."""
+    import Vision
+    from Foundation import NSData
+    h, w = image.shape[:2]
+    png = cv2.imencode(".png", image)[1].tobytes()
+    handler = Vision.VNImageRequestHandler.alloc().initWithData_options_(NSData.dataWithBytes_length_(png, len(png)), None)
+    req = Vision.VNRecognizeTextRequest.alloc().init()
+    req.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate)
+    req.setUsesLanguageCorrection_(True)
+    ok, err = handler.performRequests_error_([req], None)
+    if not ok:
+        raise RuntimeError(f"Vision OCR failed: {err}")
+    items = []
+    for obs in req.results() or []:
+        cand = obs.topCandidates_(1)
+        if not cand:
+            continue
+        text = str(cand[0].string())
+        (bx, by), (bw, bh) = obs.boundingBox()  # 0..1, origin bottom-left
+        box = [int(bx * w), int((1 - by - bh) * h), int(round((bx + bw) * w)), int(round((1 - by) * h))]
+        if text.strip():
+            items.append(OCRItem(id=len(items), text=text, box=box, confidence=round(float(cand[0].confidence()), 4)))
+    return items
+
+
 def extract_text(image: np.ndarray) -> list[OCRItem]:
+    if _engine() == "vision":
+        return _vision(image)
     gray, scale = _preprocess(image)
     if _engine() == "easyocr":
         return _easyocr(gray, scale)

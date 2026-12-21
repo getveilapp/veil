@@ -99,7 +99,7 @@ def summarize(rows):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "data"))
-    ap.add_argument("--ocr", choices=["auto", "easyocr", "tesseract"], default=None)
+    ap.add_argument("--ocr", choices=["auto", "vision", "easyocr", "tesseract"], default=None)
     ap.add_argument("--examples", action="store_true", help="save highlighted + redacted images to results/")
     ap.add_argument("--out", default=str(ROOT / "results"))
     args = ap.parse_args()

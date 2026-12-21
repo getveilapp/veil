@@ -5,6 +5,7 @@ PySide6
 pynput; sys_platform == "win32"
 pyobjc-framework-Quartz; sys_platform == "darwin"
 pyobjc-framework-ServiceManagement; sys_platform == "darwin"   # start at login
+pyobjc-framework-Vision; sys_platform == "darwin"   # OCR (Apple Vision)
 # Also install the Tesseract program, see README
 spacy>=3.7           # then: python -m spacy download en_core_web_sm
 scikit-learn

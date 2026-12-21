@@ -19,7 +19,7 @@ sys.path.insert(0, str(APP))
 from version import __version__  # noqa: E402
 
 datas = [(str(APP / "assets"), "assets"), (str(APP / "ui"), "ui"), (str(TESS), "tesseract")]
-binaries, hiddenimports = [], []
+binaries, hiddenimports = [], (["Vision"] if sys.platform == "darwin" else [])  # OCR on macOS
 # spaCy finds its models and plugins through package metadata and entry points, so take whole packages.
 for pkg in ("spacy", "thinc", "en_core_web_sm", "en_core_web_md", "spacy_legacy", "spacy_loggers"):
     d, b, h = collect_all(pkg)

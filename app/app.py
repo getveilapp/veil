@@ -66,8 +66,8 @@ QPushButton#done { color: #18181b; background: #f4f4f5; }
 QPushButton#done:hover { background: #ffffff; }
 QPushButton#done:pressed { background: #d4d4d8; }
 QPushButton:focus { border-color: rgba(255, 255, 255, 0.55); }
-QPushButton#coach { min-height: 32px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.45); background: rgba(24, 24, 28, 0.55); }
-QPushButton#coach:hover { background: rgba(255, 255, 255, 0.10); }
+QPushButton#coach { min-height: 32px; border: none; background: transparent; }  /* pill painted by Coach, antialiased */
+QPushButton#coach:hover { color: #ffffff; }
 """
 
 
@@ -667,6 +667,11 @@ class Coach(QWidget):
             p.setClipPath(pill)
             p.drawPixmap(self.frost[0], self.frost[1], QRectF(self.frost[1].rect()))
             p.restore()
+        if self.next.isVisible():  # Qt's style sheets draw round borders jagged, so the pill is painted here
+            p.setPen(QPen(QColor(255, 255, 255, 115), 1))
+            p.setBrush(QColor(24, 24, 28, 140))
+            p.drawRoundedRect(QRectF(self.next.geometry()).adjusted(0.5, 0.5, -0.5, -0.5), 16, 16)
+            p.setBrush(Qt.BrushStyle.NoBrush)
 
         ink = QColor(TEXT)
         p.setFont(self.pen_font)
@@ -702,7 +707,7 @@ class Coach(QWidget):
                 tip, back = path.pointAtPercent(1.0), path.pointAtPercent(0.93)
                 v = tip - back
                 vl = max(1.0, (v.x() ** 2 + v.y() ** 2) ** 0.5)
-                v = v / vl * 15
+                v = v / vl * 9
                 for sign in (1, -1):  # two strokes, rotated about 30 degrees either way
                     c, si = 0.866, 0.5 * sign
                     p.drawLine(tip, tip - QPointF(v.x() * c - v.y() * si, v.x() * si + v.y() * c))

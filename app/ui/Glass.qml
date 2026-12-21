@@ -17,6 +17,8 @@ ShaderEffect {
         from: 12; to: 100012; duration: 100000000; loops: Animation.Infinite
         running: !veil.reduceMotion && g.visible && g.opacity > 0
     }
-    Behavior on glow { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
-    Behavior on bloom { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    // glow, bloom and centre change together, eased at both ends so nothing jumps
+    Behavior on glow { NumberAnimation { duration: 1400; easing.type: Easing.InOutSine } }
+    Behavior on bloom { NumberAnimation { duration: 1400; easing.type: Easing.InOutSine } }
+    Behavior on center { PropertyAnimation { duration: 1400; easing.type: Easing.InOutSine } }
 }

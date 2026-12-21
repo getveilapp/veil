@@ -171,6 +171,19 @@ def _has_class(name: str) -> bool:
         return False
 
 
+def hide_title_bar(view):
+    """Content runs under the traffic lights, no title text. Qt rebuilds the title bar when a closed
+    window is shown again, so this runs on every show, not only at creation."""
+    if not MAC or QGuiApplication.platformName() != "cocoa":
+        return
+    import objc
+    window = objc.objc_object(c_void_p=int(view.winId())).window()
+    window.setStyleMask_(window.styleMask() | (1 << 15))  # full-size content view
+    window.setTitlebarAppearsTransparent_(True)
+    window.setTitleVisibility_(1)  # hidden
+    window.setMovableByWindowBackground_(True)
+
+
 def apply_material(view, kind: str, radius: int = 18, dark: bool = False) -> bool:
     """Frosted glass behind a window's content. kind: "window" (hidden title bar), "popover" or "menu" (frameless, rounded).
     dark keeps it dark in light mode, for content drawn in light colors (the editor). True if applied."""
@@ -201,10 +214,7 @@ def apply_material(view, kind: str, radius: int = 18, dark: bool = False) -> boo
             fx.setState_(1)  # always active, even when the window isn't focused
         fx.setAutoresizingMask_(18)  # width + height sizable
         if kind == "window":
-            window.setStyleMask_(window.styleMask() | (1 << 15))  # full-size content view
-            window.setTitlebarAppearsTransparent_(True)
-            window.setTitleVisibility_(1)  # hidden
-            window.setMovableByWindowBackground_(True)
+            hide_title_bar(view)
         elif not glass:
             fx.setWantsLayer_(True)
             fx.layer().setCornerRadius_(radius)
@@ -582,6 +592,7 @@ class UI:
         screen = QGuiApplication.primaryScreen().availableGeometry()
         view.setPosition(screen.center() - QPoint(view.width() // 2, view.height() // 2))
         view.show()
+        hide_title_bar(view)
         view.raise_()
         view.requestActivate()
         if self.backend.autoplay:  # renders: keep it in front and tell the recorder where it is

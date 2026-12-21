@@ -27,7 +27,7 @@ def luhn_ok(s: str) -> bool:
 def ip_ok(s: str) -> bool:
     if sum(c.isdigit() for c in s) < 4:
         return False
-    parts = s.translate(str.maketrans("O@", "00")).split(".")  # OCR often reads 0 as O or @
+    parts = s.translate(str.maketrans("Oo@", "000")).split(".")  # OCR often reads 0 as O, o or @
     return len(parts) == 4 and all(p.isdigit() and int(p) <= 255 for p in parts)
 
 
@@ -57,6 +57,10 @@ def spoken_secret_ok(s: str) -> bool:
 
 def has_digit(s: str) -> bool:
     return any(c.isdigit() for c in s)
+
+
+def has_letter_and_digit(s: str) -> bool:
+    return any(c.isdigit() for c in s) and any(c.isalpha() for c in s)
 
 
 # "code: 4471", "PIN is 8842", "backup codes: 8392 5582"
@@ -98,7 +102,7 @@ RULES = [
         r"(?i)\b(?:api[\s_-]?key|secret(?: key)?|access key|token|pw|pwd)\s+(?:is|was)\s*:?\s*(?P<v>\S{6,})"), has_digit),
     ("password", S, 0.8, re.compile(  # "use password Maple!Leaf88": needs a digit and a symbol
         r"(?i)\bpassword\s+(?P<v>(?=\S*\d)(?=\S*[!@#$%^&*+=?])\S{6,})")),
-    ("password", S, 0.8, re.compile(r"(?i)\b(?:pw|pwd)\s+(?P<v>\S{5,})"), has_digit),
+    ("password", S, 0.8, re.compile(r"(?i)\b(?:pw|pwd)\s+(?P<v>\S{5,})"), has_letter_and_digit),  # not "PW 51545" (a ZIP)
     ("password", S, 0.8, re.compile(
         r"(?i)\b(?:login|logon|creds?|credentials)\b\s*:?\s*\S+\s*/\s*(?P<v>\S{4,})"), has_digit),
     ("access_code", S, 0.85, re.compile(
@@ -129,7 +133,7 @@ RULES = [
     ("date_of_birth", S, 0.8, re.compile(
         r"(?i)\b(?:dob|date of birth|birth ?date|born)\s*[:\-]?\s*(?P<v>\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})")),
     # Infrastructure
-    ("ip_address", P, 0.8, re.compile(r"(?<![\d.])(?:[\dO@]{1,3}\.){3}[\dO@]{1,3}(?![\d.])"), ip_ok),
+    ("ip_address", P, 0.8, re.compile(r"(?<![\d.])(?:[\dOo@]{1,3}\.){3}[\dOo@]{1,3}(?![\d.])"), ip_ok),
     ("ip_address", P, 0.8, re.compile(r"(?<![\w:.])(?:[0-9A-Fa-f]{0,4}:){2,7}[0-9A-Fa-f]{0,4}(?![\w:])"), ipv6_ok),
 ]
 

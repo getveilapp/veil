@@ -1,7 +1,7 @@
 """What Veil can hide, grouped for the "What should Veil hide?" picker (onboarding and Settings).
 
 Each group: (id, label, example, [(category, label), ...]). Categories come from the detectors
-(regex_detector, ner, classifier). A category missing here is always hidden, so new detectors are safe by default.
+(regex_detector, fields, pii_model, entropy). A category missing here is always hidden, so new detectors are safe by default.
 """
 
 GROUPS = [
@@ -25,8 +25,7 @@ GROUPS = [
         ("ssn", "Social Security numbers"), ("id_number", "Passport and license numbers"),
         ("date_of_birth", "Dates of birth")]),
     ("other", "Other", "Companies, IP addresses", [
-        ("organization", "Company names"), ("ip_address", "IP addresses"),
-        ("sensitive_context", "Lines that look sensitive")]),
+        ("organization", "Company names"), ("ip_address", "IP addresses")]),
 ]
 
 

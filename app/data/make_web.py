@@ -5,8 +5,8 @@
 
 Each page is HTML filled with fake values and rendered by headless Chrome. Every value that should be
 hidden is a zero-padding inline <span data-pii="category" data-label="...">, and its boxes come from
-Range.getClientRects() (one box per line fragment) times devicePixelRatio. These are the drawn glyph
-boxes, so padding and borders around input fields don't inflate them.
+Range.getClientRects() (one box per line fragment) times devicePixelRatio, then trimmed to the ink inside
+them. So padding, borders and line spacing don't inflate them: the box is exactly the drawn letters.
 
 Split: by template and seed, never per image. Two templates are held out entirely, and so is seed 3 of every
 other template. Both variants of a page (light 2x, dark 1x) always land in the same split.
@@ -283,7 +283,27 @@ def render(name, body, size, theme, dpr, font, fsize, out_dir):
         cx1, cy1, cx2, cy2 = max(0, x1), max(0, y1), min(W, x2), min(H, y2)
         if cx2 > cx1 and cy2 > cy1 and (cx2 - cx1) * (cy2 - cy1) >= 0.5 * (x2 - x1) * (y2 - y1):
             regions.append({**r, "box": [cx1, cy1, cx2, cy2]})
-    return {"image": png.name, "regions": regions}
+    return {"image": png.name, "regions": tighten(png, regions)}
+
+
+def tighten(png, regions):
+    """Shrink each box to the ink inside it. The browser's inline box includes line spacing above and
+    below the letters, which no redaction needs to cover, and which would make a box that hides every
+    letter score as partly covered."""
+    import cv2
+    import numpy as np
+    gray = cv2.imread(str(png), cv2.IMREAD_GRAYSCALE).astype(int)
+    out = []
+    for r in regions:
+        x1, y1, x2, y2 = r["box"]
+        crop = gray[y1:y2, x1:x2]
+        bg = np.median(np.concatenate([crop[0], crop[-1], crop[:, 0], crop[:, -1]]))
+        ink = np.abs(crop - bg) > 40
+        rows, cols = np.where(ink.any(1))[0], np.where(ink.any(0))[0]
+        if len(rows) and len(cols):
+            r = {**r, "box": [int(x1 + cols[0]), int(y1 + rows[0]), int(x1 + cols[-1] + 1), int(y1 + rows[-1] + 1)]}
+        out.append(r)
+    return out
 
 
 def draw_check(out_dir, ann):

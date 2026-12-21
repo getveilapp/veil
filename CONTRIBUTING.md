@@ -14,7 +14,7 @@ Thanks for helping. The most useful contributions right now are:
 
 ## Development setup
 
-See [`app/README.md`](app/README.md) for installing Tesseract, the Python packages and the spaCy models. Then, from `app/`:
+See [`app/README.md`](app/README.md) for installing Tesseract, the Python packages and the PII model. Then, from `app/`:
 
 ```bash
 python test_detect.py                                  # detection checks
@@ -38,7 +38,7 @@ Types are in `app/schema.py`; images are BGR NumPy arrays (OpenCV).
 | File | Function |
 |------|----------|
 | `ocr.py` | `extract_text(image) -> list[OCRItem]` |
-| `regex_detector.py`, `ner.py`, `classifier.py` | `detect(items: list[OCRItem]) -> list[Detection]` |
+| `regex_detector.py`, `fields.py`, `pii_model.py`, `entropy.py` | `detect(items: list[OCRItem]) -> list[Detection]` |
 | `merge.py` | `merge(items, detections, image=None) -> list[Finding]` |
 | `redact.py` | `highlight(image, findings) -> image`, `redact(image, findings) -> image` |
 | `pipeline.py` | `analyze(image) -> list[Finding]` |

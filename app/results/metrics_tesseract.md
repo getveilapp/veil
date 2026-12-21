@@ -3,17 +3,19 @@
 | Detectors | Precision | Recall | F1 | Fully redacted | FP rate (lines) |
 |---|---|---|---|---|---|
 | regex | 1.00 | 0.73 | 0.85 | 0.73 | 0.000 |
-| regex+ner | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
-| regex+ner+classifier | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
+| regex+fields | 1.00 | 0.80 | 0.89 | 0.80 | 0.000 |
+| regex+fields+pii | 0.97 | 1.00 | 0.98 | 1.00 | 0.000 |
+| all | 0.97 | 1.00 | 0.98 | 1.00 | 0.000 |
 
 | Stage | Mean s/image | Median |
 |---|---|---|
-| ocr | 0.172 | 0.167 |
+| ocr | 0.184 | 0.179 |
 | regex | 0.000 | 0.000 |
-| ner | 0.008 | 0.007 |
-| classifier | 0.001 | 0.001 |
+| fields | 0.000 | 0.000 |
+| pii | 0.011 | 0.009 |
+| entropy | 0.000 | 0.000 |
 | merge | 0.002 | 0.002 |
-| total | 0.182 | 0.177 |
+| total | 0.197 | 0.192 |
 
 | Category | Detected |
 |---|---|
@@ -38,7 +40,7 @@ Safe screenshots with any finding: 0/3
 
 | Image | Type | Detected | Fully redacted | Missed | False positives |
 |---|---|---|---|---|---|
-| sahas_01.png | terminal | 4/4 | 4/4 | - | - |
+| sahas_01.png | terminal | 4/4 | 4/4 | - | ******** |
 | sahas_02.png | env_file | 3/3 | 3/3 | - | - |
 | sahas_03.png | chat | 5/5 | 5/5 | - | - |
 | sahas_04.png | email | 6/6 | 6/6 | - | - |

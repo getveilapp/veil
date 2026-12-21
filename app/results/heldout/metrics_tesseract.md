@@ -3,17 +3,19 @@
 | Detectors | Precision | Recall | F1 | Fully redacted | FP rate (lines) |
 |---|---|---|---|---|---|
 | regex | 1.00 | 0.67 | 0.80 | 0.67 | 0.000 |
-| regex+ner | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
-| regex+ner+classifier | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
+| regex+fields | 1.00 | 0.67 | 0.80 | 0.67 | 0.000 |
+| regex+fields+pii | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
+| all | 1.00 | 1.00 | 1.00 | 1.00 | 0.000 |
 
 | Stage | Mean s/image | Median |
 |---|---|---|
-| ocr | 0.149 | 0.148 |
+| ocr | 0.171 | 0.168 |
 | regex | 0.000 | 0.000 |
-| ner | 0.007 | 0.007 |
-| classifier | 0.001 | 0.001 |
+| fields | 0.000 | 0.000 |
+| pii | 0.010 | 0.009 |
+| entropy | 0.000 | 0.000 |
 | merge | 0.001 | 0.001 |
-| total | 0.157 | 0.157 |
+| total | 0.182 | 0.177 |
 
 | Category | Detected |
 |---|---|

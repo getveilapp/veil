@@ -18,10 +18,13 @@ if not (TESS / "tessdata" / "eng.traineddata").exists():
 sys.path.insert(0, str(APP))
 from version import __version__  # noqa: E402
 
-datas = [(str(APP / "assets"), "assets"), (str(APP / "ui"), "ui"), (str(TESS), "tesseract")]
+MODEL = APP / "models" / "nym"
+if not (MODEL / "model_int8.onnx").exists():
+    raise SystemExit("PII model missing: run python packaging/fetch_models.py first.")
+datas = [(str(APP / "assets"), "assets"), (str(APP / "ui"), "ui"), (str(TESS), "tesseract"),
+         *[(str(f), "models/nym") for f in MODEL.glob("*") if f.suffix in (".onnx", ".json")]]
 binaries, hiddenimports = [], (["Vision"] if sys.platform == "darwin" else [])  # OCR on macOS
-# spaCy finds its models and plugins through package metadata and entry points, so take whole packages.
-for pkg in ("spacy", "thinc", "en_core_web_sm", "en_core_web_md", "spacy_legacy", "spacy_loggers"):
+for pkg in ("onnxruntime",):
     d, b, h = collect_all(pkg)
     datas, binaries, hiddenimports = datas + d, binaries + b, hiddenimports + h
 
@@ -32,7 +35,7 @@ a = Analysis(
     binaries=binaries,
     hiddenimports=hiddenimports,
     excludes=[
-        "tkinter", "matplotlib", "IPython", "easyocr", "torch", "pytest",
+        "tkinter", "matplotlib", "IPython", "easyocr", "torch", "pytest", "spacy", "thinc", "sklearn", "scipy", "faker",
         "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets",
         "PySide6.Qt3DCore", "PySide6.QtMultimedia", "PySide6.QtPdf", "PySide6.QtCharts", "PySide6.QtDataVisualization",
     ],

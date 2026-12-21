@@ -140,19 +140,13 @@ class Analyzer(QThread):
         self.jobs = queue.SimpleQueue()
 
     def run(self):
-        try:  # load models now so the first screenshot is fast
-            import classifier
-            import ner
-            ner._nlp()
-            classifier._model()
-        except Exception as e:
-            self.failed.emit(f"Detection models could not load: {e}")
         while (job := self.jobs.get()) is not None:
-            if job == "warm":  # the second name model blocks Python for ~0.2 s while loading, so the
-                try:           # welcome tour's animations would stutter; Guard asks for it once they're done
-                    ner._nlp(ner.MODEL_2)
+            if job == "warm":  # loading the PII model blocks Python for ~0.2 s, so the welcome tour's
+                try:           # animations would stutter; Guard asks for it at launch or once the tour is done
+                    import pii_model
+                    pii_model._load()
                 except Exception as e:
-                    print(f"[app] second name model unavailable: {e}")
+                    self.failed.emit(f"Detection models could not load: {e}")
                 continue
             image, asked = job
             try:

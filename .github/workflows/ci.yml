@@ -23,8 +23,7 @@ jobs:
       - name: Python packages
         run: |
           pip install -r requirements.txt
-          python -m spacy download en_core_web_sm
-          python -m spacy download en_core_web_md
+          python ../packaging/fetch_models.py
       - run: python test_detect.py
       - run: python test_app.py
         env:

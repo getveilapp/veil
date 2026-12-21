@@ -11,49 +11,62 @@
       "gt_regions": 30,
       "findings": 22
     },
-    "regex+ner": {
+    "regex+fields": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "fully_redacted_rate": 1.0,
+      "recall": 0.8,
+      "f1": 0.889,
+      "fully_redacted_rate": 0.8,
       "false_positive_rate": 0.0,
       "gt_regions": 30,
-      "findings": 30
+      "findings": 24
     },
-    "regex+ner+classifier": {
-      "precision": 1.0,
+    "regex+fields+pii": {
+      "precision": 0.968,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.984,
       "fully_redacted_rate": 1.0,
       "false_positive_rate": 0.0,
       "gt_regions": 30,
-      "findings": 30
+      "findings": 31
+    },
+    "all": {
+      "precision": 0.968,
+      "recall": 1.0,
+      "f1": 0.984,
+      "fully_redacted_rate": 1.0,
+      "false_positive_rate": 0.0,
+      "gt_regions": 30,
+      "findings": 31
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.172,
-      "median": 0.167
+      "mean": 0.184,
+      "median": 0.179
     },
     "regex": {
       "mean": 0.0,
       "median": 0.0
     },
-    "ner": {
-      "mean": 0.008,
-      "median": 0.007
+    "fields": {
+      "mean": 0.0,
+      "median": 0.0
     },
-    "classifier": {
-      "mean": 0.001,
-      "median": 0.001
+    "pii": {
+      "mean": 0.011,
+      "median": 0.009
+    },
+    "entropy": {
+      "mean": 0.0,
+      "median": 0.0
     },
     "merge": {
       "mean": 0.002,
       "median": 0.002
     },
     "total": {
-      "mean": 0.182,
-      "median": 0.177
+      "mean": 0.197,
+      "median": 0.192
     }
   },
   "recall_by_category": {
@@ -82,10 +95,12 @@
       "gt": 4,
       "detected": 4,
       "fully_redacted": 4,
-      "preds": 4,
+      "preds": 5,
       "tp_preds": 4,
       "missed": [],
-      "false_positives": []
+      "false_positives": [
+        "********"
+      ]
     },
     {
       "image": "sahas_02.png",

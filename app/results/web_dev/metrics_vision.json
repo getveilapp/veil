@@ -6,43 +6,43 @@
       "precision": 1.0,
       "recall": 0.213,
       "f1": 0.351,
-      "fully_redacted_rate": 0.195,
+      "fully_redacted_rate": 0.213,
       "false_positive_rate": 0.0,
       "gt_regions": 282,
       "findings": 60
     },
-    "regex+ner": {
-      "precision": 0.848,
-      "recall": 0.663,
-      "f1": 0.744,
-      "fully_redacted_rate": 0.582,
-      "false_positive_rate": 0.028,
+    "regex+fields": {
+      "precision": 1.0,
+      "recall": 0.394,
+      "f1": 0.565,
+      "fully_redacted_rate": 0.394,
+      "false_positive_rate": 0.0,
       "gt_regions": 282,
-      "findings": 223
+      "findings": 111
     },
-    "regex+ner+classifier": {
-      "precision": 0.848,
-      "recall": 0.663,
-      "f1": 0.744,
-      "fully_redacted_rate": 0.582,
-      "false_positive_rate": 0.028,
+    "regex+fields+pii": {
+      "precision": 0.996,
+      "recall": 0.957,
+      "f1": 0.977,
+      "fully_redacted_rate": 0.954,
+      "false_positive_rate": 0.004,
       "gt_regions": 282,
-      "findings": 223
+      "findings": 276
     },
     "all": {
-      "precision": 0.865,
-      "recall": 0.77,
-      "f1": 0.814,
-      "fully_redacted_rate": 0.677,
-      "false_positive_rate": 0.028,
+      "precision": 0.996,
+      "recall": 0.957,
+      "f1": 0.977,
+      "fully_redacted_rate": 0.954,
+      "false_positive_rate": 0.004,
       "gt_regions": 282,
-      "findings": 251
+      "findings": 276
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.16,
-      "median": 0.15
+      "mean": 0.142,
+      "median": 0.132
     },
     "regex": {
       "mean": 0.0,
@@ -52,34 +52,34 @@
       "mean": 0.0,
       "median": 0.0
     },
-    "ner": {
+    "pii": {
       "mean": 0.015,
       "median": 0.012
     },
-    "classifier": {
-      "mean": 0.001,
-      "median": 0.001
+    "entropy": {
+      "mean": 0.0,
+      "median": 0.0
     },
     "merge": {
       "mean": 0.002,
       "median": 0.001
     },
     "total": {
-      "mean": 0.178,
-      "median": 0.161
+      "mean": 0.159,
+      "median": 0.146
     }
   },
   "recall_by_category": {
     "access_code": "6/6",
-    "address": "34/54",
+    "address": "53/54",
     "bank_account": "6/6",
     "card_expiry": "6/6",
     "credit_card": "6/6",
     "date_of_birth": "6/6",
     "email": "24/24",
-    "name": "105/138",
-    "organization": "0/6",
-    "password": "0/6",
+    "name": "127/138",
+    "organization": "6/6",
+    "password": "6/6",
     "phone": "24/24"
   },
   "safe_images_with_any_finding": "0/6",
@@ -155,95 +155,78 @@
       "type": "chat",
       "gt": 11,
       "detected": 10,
-      "fully_redacted": 9,
-      "preds": 11,
+      "fully_redacted": 10,
+      "preds": 10,
       "tp_preds": 10,
       "missed": [
-        "cs&JHB#47v&Gy"
+        "Norma Fisher"
       ],
-      "false_positives": [
-        "Channels"
-      ]
+      "false_positives": []
     },
     {
       "image": "chat_s0_light2x.png",
       "type": "chat",
       "gt": 11,
       "detected": 10,
-      "fully_redacted": 5,
+      "fully_redacted": 10,
       "preds": 11,
       "tp_preds": 10,
       "missed": [
-        "cs&JHB#47v&Gy"
+        "Norma Fisher"
       ],
       "false_positives": [
-        "Channels"
+        "general"
       ]
     },
     {
       "image": "chat_s1_dark1x.png",
       "type": "chat",
       "gt": 11,
-      "detected": 10,
-      "fully_redacted": 9,
-      "preds": 13,
-      "tp_preds": 10,
+      "detected": 8,
+      "fully_redacted": 8,
+      "preds": 9,
+      "tp_preds": 9,
       "missed": [
-        "ByeFkLDiqU"
+        "John Nichols",
+        "Mckenzie Garcia",
+        "Mckenzie Garcia"
       ],
-      "false_positives": [
-        "Channels",
-        "MG",
-        "MG"
-      ]
+      "false_positives": []
     },
     {
       "image": "chat_s1_light2x.png",
       "type": "chat",
       "gt": 11,
       "detected": 10,
-      "fully_redacted": 6,
-      "preds": 12,
+      "fully_redacted": 10,
+      "preds": 10,
       "tp_preds": 10,
       "missed": [
-        "ByeFkLDiqU"
+        "John Nichols"
       ],
-      "false_positives": [
-        "Channels",
-        "BL"
-      ]
+      "false_positives": []
     },
     {
       "image": "chat_s2_dark1x.png",
       "type": "chat",
       "gt": 11,
-      "detected": 9,
-      "fully_redacted": 9,
-      "preds": 10,
-      "tp_preds": 9,
-      "missed": [
-        "3289 Cooper Manors",
-        "%3G%3742$8"
-      ],
-      "false_positives": [
-        "Channels"
-      ]
+      "detected": 11,
+      "fully_redacted": 11,
+      "preds": 11,
+      "tp_preds": 11,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "chat_s2_light2x.png",
       "type": "chat",
       "gt": 11,
-      "detected": 9,
-      "fully_redacted": 9,
-      "preds": 10,
-      "tp_preds": 9,
-      "missed": [
-        "3289 Cooper Manors",
-        "%3G%3742$8"
-      ],
-      "false_positives": [
-        "Channels"
-      ]
+      "detected": 11,
+      "fully_redacted": 11,
+      "preds": 11,
+      "tp_preds": 11,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "checkout_s0_dark1x.png",
@@ -261,7 +244,7 @@
       "type": "form",
       "gt": 7,
       "detected": 7,
-      "fully_redacted": 6,
+      "fully_redacted": 7,
       "preds": 7,
       "tp_preds": 7,
       "missed": [],
@@ -305,7 +288,7 @@
       "type": "form",
       "gt": 7,
       "detected": 7,
-      "fully_redacted": 4,
+      "fully_redacted": 7,
       "preds": 7,
       "tp_preds": 7,
       "missed": [],
@@ -315,108 +298,79 @@
       "image": "email_s0_dark1x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 7,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Ryan Gallagher",
-        "Gray, Clark and Freeman",
-        "9074 Brittany Cove Suite 000"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s0_light2x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 5,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Ryan Gallagher",
-        "Gray, Clark and Freeman",
-        "9074 Brittany Cove Suite 000"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s1_dark1x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 7,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Amy Wolf",
-        "Russell LLC",
-        "390 Jillian Station Suite 938"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s1_light2x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 6,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Amy Wolf",
-        "Russell LLC",
-        "390 Jillian Station Suite 938"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s2_dark1x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 7,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Heidi Williams",
-        "Walls, Park and Jackson",
-        "7216 Michael Extension"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "email_s2_light2x.png",
       "type": "email",
       "gt": 10,
-      "detected": 7,
-      "fully_redacted": 4,
-      "preds": 7,
-      "tp_preds": 7,
-      "missed": [
-        "Heidi Williams",
-        "Walls, Park and Jackson",
-        "7216 Michael Extension"
-      ],
+      "detected": 10,
+      "fully_redacted": 10,
+      "preds": 10,
+      "tp_preds": 10,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "inbox_s0_dark1x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 2,
-      "fully_redacted": 2,
-      "preds": 2,
-      "tp_preds": 2,
+      "detected": 7,
+      "fully_redacted": 7,
+      "preds": 8,
+      "tp_preds": 8,
       "missed": [
-        "Theresa Brown",
-        "Andrew Maldonado",
         "Catherine English",
-        "Julia Moreno",
-        "Joyce Hopkins",
-        "Amy Delgado",
-        "Amy Hurst"
+        "Joyce Hopkins"
       ],
       "false_positives": []
     },
@@ -424,18 +378,12 @@
       "image": "inbox_s0_light2x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 2,
-      "fully_redacted": 2,
-      "preds": 2,
-      "tp_preds": 2,
+      "detected": 8,
+      "fully_redacted": 7,
+      "preds": 9,
+      "tp_preds": 9,
       "missed": [
-        "Theresa Brown",
-        "Andrew Maldonado",
-        "Catherine English",
-        "Julia Moreno",
-        "Joyce Hopkins",
-        "Amy Delgado",
-        "Amy Hurst"
+        "Joyce Hopkins"
       ],
       "false_positives": []
     },
@@ -443,188 +391,136 @@
       "image": "inbox_s1_dark1x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 11,
-      "tp_preds": 6,
-      "missed": [
-        "Jennifer Walker",
-        "Taylor Campbell",
-        "Tonya Harper"
-      ],
-      "false_positives": [
-        "Contract",
-        "Contract",
-        "Photos",
-        "Password",
-        "Contract"
-      ]
+      "detected": 9,
+      "fully_redacted": 9,
+      "preds": 9,
+      "tp_preds": 9,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "inbox_s1_light2x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 6,
-      "fully_redacted": 6,
-      "preds": 11,
-      "tp_preds": 6,
-      "missed": [
-        "Jennifer Walker",
-        "Taylor Campbell",
-        "Tonya Harper"
-      ],
-      "false_positives": [
-        "Contract",
-        "Contract",
-        "Photos",
-        "Password",
-        "Contract"
-      ]
+      "detected": 9,
+      "fully_redacted": 9,
+      "preds": 9,
+      "tp_preds": 9,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "inbox_s2_dark1x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 7,
-      "fully_redacted": 7,
-      "preds": 12,
-      "tp_preds": 7,
+      "detected": 8,
+      "fully_redacted": 8,
+      "preds": 9,
+      "tp_preds": 9,
       "missed": [
-        "Kathryn Waters",
-        "Tammy Carlson"
+        "Susan Mcdaniel"
       ],
-      "false_positives": [
-        "Weekly",
-        "Password",
-        "Contract",
-        "Password",
-        "Password"
-      ]
+      "false_positives": []
     },
     {
       "image": "inbox_s2_light2x.png",
       "type": "inbox",
       "gt": 9,
-      "detected": 7,
-      "fully_redacted": 6,
-      "preds": 12,
-      "tp_preds": 7,
+      "detected": 8,
+      "fully_redacted": 8,
+      "preds": 9,
+      "tp_preds": 9,
       "missed": [
-        "Kathryn Waters",
-        "Tammy Carlson"
+        "Susan Mcdaniel"
       ],
-      "false_positives": [
-        "Weekly",
-        "Password",
-        "Contract",
-        "Password",
-        "Password"
-      ]
+      "false_positives": []
     },
     {
       "image": "order_s0_dark1x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "0473 Lozano Plains Apt. 398"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "order_s0_light2x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 2,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "0473 Lozano Plains Apt. 398"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "order_s1_dark1x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "160 Smith Causeway"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "order_s1_light2x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 2,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "160 Smith Causeway"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "order_s2_dark1x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "38731 Paul Place Suite 407"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "order_s2_light2x.png",
       "type": "order",
       "gt": 4,
-      "detected": 3,
-      "fully_redacted": 2,
-      "preds": 3,
-      "tp_preds": 3,
-      "missed": [
-        "38731 Paul Place Suite 407"
-      ],
+      "detected": 4,
+      "fully_redacted": 4,
+      "preds": 4,
+      "tp_preds": 4,
+      "missed": [],
       "false_positives": []
     },
     {
       "image": "settings_s0_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
+      "detected": 6,
+      "fully_redacted": 6,
       "preds": 6,
-      "tp_preds": 5,
-      "missed": [
-        "074 James Stravenue"
-      ],
-      "false_positives": [
-        "City"
-      ]
+      "tp_preds": 6,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "settings_s0_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 3,
-      "fully_redacted": 3,
-      "preds": 3,
-      "tp_preds": 3,
+      "detected": 5,
+      "fully_redacted": 5,
+      "preds": 5,
+      "tp_preds": 5,
       "missed": [
-        "Joshua Wood",
-        "074 James Stravenue",
         "Weaverside, NJ 52554"
       ],
       "false_positives": []
@@ -633,62 +529,45 @@
       "image": "settings_s1_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
+      "detected": 6,
+      "fully_redacted": 6,
       "preds": 6,
-      "tp_preds": 5,
-      "missed": [
-        "Ian Bowen"
-      ],
-      "false_positives": [
-        "City"
-      ]
+      "tp_preds": 6,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "settings_s1_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 4,
-      "fully_redacted": 3,
-      "preds": 5,
-      "tp_preds": 4,
-      "missed": [
-        "Ian Bowen",
-        "517 Shaw Hill"
-      ],
-      "false_positives": [
-        "City"
-      ]
+      "detected": 6,
+      "fully_redacted": 6,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "settings_s2_dark1x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
+      "detected": 6,
+      "fully_redacted": 6,
       "preds": 6,
-      "tp_preds": 5,
-      "missed": [
-        "125 Jones Isle Suite 928"
-      ],
-      "false_positives": [
-        "City"
-      ]
+      "tp_preds": 6,
+      "missed": [],
+      "false_positives": []
     },
     {
       "image": "settings_s2_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
+      "detected": 6,
+      "fully_redacted": 6,
       "preds": 6,
-      "tp_preds": 5,
-      "missed": [
-        "125 Jones Isle Suite 928"
-      ],
-      "false_positives": [
-        "City"
-      ]
+      "tp_preds": 6,
+      "missed": [],
+      "false_positives": []
     }
   ]
 }

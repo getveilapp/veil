@@ -1,0 +1,49 @@
+"""Random-looking tokens: probable secrets even when they match no known key format.
+
+A long token mixing letters and digits with high Shannon entropy ("zX81kQp02LmN7vRt93Bd") is flagged.
+UUIDs and bare hex hashes are identifiers, not secrets, and are skipped.
+"""
+import math
+import re
+from collections import Counter
+
+from schema import Detection, OCRItem
+
+TOKEN = re.compile(r"[A-Za-z0-9+/_\-.]{16,}={0,2}")
+# UUIDs and bare git/MD5/SHA hashes are identifiers. ponytail: a real hex key with no "key="
+# or similar before it is skipped too; the regexes catch it when it is labelled.
+NOT_SECRET = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32}|[0-9a-fA-F]{40}|[0-9a-fA-F]{64}")
+
+
+def shannon_entropy(s: str) -> float:
+    counts = Counter(s)
+    return -sum(c / len(s) * math.log2(c / len(s)) for c in counts.values())
+
+
+def looks_random(tok: str) -> float:
+    """0..1 score for how much a token looks like a generated secret."""
+    t = tok.strip(".=-_")
+    if NOT_SECRET.fullmatch(t):
+        return 0.0
+    if len(t) < 16 or "/" in t and t.count("/") > 3 or t.count(".") > 2:
+        return 0.0  # paths, domains, dotted names
+    classes = sum([any(c.islower() for c in t), any(c.isupper() for c in t), any(c.isdigit() for c in t)])
+    if classes < 2 or not any(c.isdigit() for c in t):  # no digit: hyphenated words, not a key
+        return 0.0
+    h = shannon_entropy(t)
+    if h < 3.5:
+        return 0.0
+    return min(1.0, 0.55 + 0.1 * (h - 3.5) + 0.01 * (len(t) - 16))
+
+
+def detect(items: list[OCRItem]) -> list[Detection]:
+    out: list[Detection] = []
+    for it in items:
+        for m in TOKEN.finditer(it["text"]):
+            s = looks_random(m.group())
+            if s > 0:
+                out.append(Detection(
+                    ocr_id=it["id"], start=m.start(), end=m.end(), category="high_entropy_secret",
+                    label="sensitive", score=round(s * it["confidence"], 4), source="entropy",
+                ))
+    return out

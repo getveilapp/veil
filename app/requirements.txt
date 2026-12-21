@@ -7,9 +7,8 @@ pyobjc-framework-Quartz; sys_platform == "darwin"
 pyobjc-framework-ServiceManagement; sys_platform == "darwin"   # start at login
 pyobjc-framework-Vision; sys_platform == "darwin"   # OCR (Apple Vision)
 # Also install the Tesseract program, see README
-spacy>=3.7           # then: python -m spacy download en_core_web_sm
-scikit-learn
-joblib
+onnxruntime          # runs the PII model; fetch it with: python packaging/fetch_models.py
+tokenizers<1.0       # 1.0 is an API rewrite
 
 # Optional second OCR engine (large: pulls in PyTorch). Slower and less accurate on
 # our screenshots than Tesseract, but works without installing Tesseract.

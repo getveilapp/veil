@@ -21,7 +21,7 @@
 ---
 
 ```
-screenshot → OCR → regex + NER + classifier → merge → editor (only if something is found) → redacted copy
+screenshot → OCR → regex + form fields + PII model → merge → editor (only if something is found) → redacted copy
 ```
 
 ## Why
@@ -35,8 +35,8 @@ Veil never sends your pixels anywhere.
 - **100% on-device.** OCR, detection and redaction run locally. The original image stays in memory only.
 - **30+ detectors.** Provider keys (AWS, GitHub, Slack, Stripe, Google, OpenAI), JWTs, private keys, connection
   strings, passwords, emails, phones, SSNs, Luhn-checked cards, IBANs, bank numbers, IDs, IPs, names, addresses and more.
-- **Three detection layers.** Regex rules, two-model spaCy NER consensus for names, and an ML line classifier
-  with an entropy check for random-looking tokens.
+- **Layered detection.** Regex rules for keys and structured data, form labels paired with their values by
+  layout, a small on-device transformer for names, addresses and IDs, and an entropy check for random-looking tokens.
 - **Quiet by default.** Clean screenshots get a short toast. The editor only opens when something is found.
 - **Blackout first.** Every finding starts blacked out. Blur is offered but marked as not secure.
 - **Fast.** About 0.2 s for small captures, 2–3 s for a full Retina window.
@@ -69,8 +69,7 @@ git clone https://github.com/kumarshaswat/veil.git
 cd veil/app
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python -m spacy download en_core_web_sm
-python -m spacy download en_core_web_md
+python ../packaging/fetch_models.py   # the PII model, about 120 MB, pinned and checksummed
 python app.py
 ```
 

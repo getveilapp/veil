@@ -18,7 +18,7 @@ Metrics
 - False-positive rate: share of non-sensitive OCR lines (lines that touch no
   ground-truth region) that get flagged.
 - Latency: seconds per image for each pipeline stage (CPU).
-- Ablation: the same metrics for regex only, regex+NER, and all detectors,
+- Ablation: the same metrics for regex only, adding the form fields, the PII model, then entropy,
   reusing one OCR pass per image so only the detectors differ.
 """
 import argparse
@@ -34,9 +34,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent
 CONFIGS = {
     "regex": ("regex",),
-    "regex+ner": ("regex", "ner"),
-    "regex+ner+classifier": ("regex", "ner", "classifier"),
-    "all": ("regex", "fields", "ner", "classifier"),
+    "regex+fields": ("regex", "fields"),
+    "regex+fields+pii": ("regex", "fields", "pii"),
+    "all": ("regex", "fields", "pii", "entropy"),
 }
 FULL = list(CONFIGS)[-1]  # timings, examples and failures come from the full pipeline
 
@@ -104,7 +104,14 @@ def main():
     ap.add_argument("--ocr", choices=["auto", "vision", "easyocr", "tesseract"], default=None)
     ap.add_argument("--examples", action="store_true", help="save highlighted + redacted images to results/")
     ap.add_argument("--out", default=str(ROOT / "results"))
+    ap.add_argument("--config", action="append", metavar="NAME=DET,DET",
+                    help="compare these detector sets instead of the default ablation (the last is the full one)")
     args = ap.parse_args()
+    global FULL
+    if args.config:
+        CONFIGS.clear()
+        CONFIGS.update((c.split("=")[0], tuple(c.split("=")[1].split(","))) for c in args.config)
+        FULL = list(CONFIGS)[-1]
     if args.ocr:
         os.environ["VEIL_OCR"] = args.ocr
 

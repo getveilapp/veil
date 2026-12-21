@@ -30,8 +30,7 @@ jobs:
         run: |
           brew install tesseract dylibbundler
           pip install -r app/requirements.txt pyinstaller dmgbuild
-          python -m spacy download en_core_web_sm
-          python -m spacy download en_core_web_md
+          python packaging/fetch_models.py
       - run: python test_ui.py
         working-directory: app
       - run: packaging/vendor_tesseract.sh
@@ -64,8 +63,7 @@ jobs:
         run: |
           choco install tesseract innosetup -y --no-progress
           pip install -r app/requirements.txt pyinstaller
-          python -m spacy download en_core_web_sm
-          python -m spacy download en_core_web_md
+          python packaging/fetch_models.py
       - run: python test_ui.py
         working-directory: app
       - run: packaging\windows\vendor_tesseract.ps1

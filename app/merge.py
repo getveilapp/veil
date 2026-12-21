@@ -1,14 +1,12 @@
-"""Merge detections from regex, NER and the classifier into Findings.
+"""Merge detections from regex, the form-field pairing, the PII model and the entropy check into Findings.
 
 Steps
 1. Drop detections labelled "safe".
 2. Within each OCR item, union overlapping/adjacent spans from the *specific*
    detectors (regex, ner) into one finding. The most severe label wins and
-   the category comes from the most trusted source (regex > ner > classifier).
-3. Classifier detections usually cover a whole OCR line. If one overlaps a
-   specific span, it only adds "classifier" as a supporting source (so
-   "password: hunter2" keeps the label visible and redacts only the value).
-   Otherwise it becomes its own finding.
+   the category comes from the most trusted source (regex > fields > pii > entropy).
+3. Entropy detections only add "entropy" as a supporting source when they
+   overlap a specific span. Otherwise they become their own finding.
 4. Combine scores as 1 - prod(1 - s): agreement between detectors raises
    confidence.
 5. Map each character span to a pixel sub-box of the OCR box. Without the
@@ -19,9 +17,9 @@ Steps
 from schema import Box, Detection, Finding, OCRItem
 
 SEVERITY = {"safe": 0, "potentially_sensitive": 1, "sensitive": 2}
-SOURCE_PRIORITY = {"regex": 0, "fields": 1, "ner": 2, "classifier": 3}
+SOURCE_PRIORITY = {"regex": 0, "fields": 1, "pii": 2, "entropy": 3}
 CREDENTIALS = {"password", "access_token", "secret_key", "api_key", "credential"}
-SPECIFIC = ("regex", "fields", "ner")
+SPECIFIC = ("regex", "fields", "pii")
 # Values with no spaces inside: if any part is a secret, hide all of it.
 WHOLE_TOKEN = {"aws_access_key", "aws_secret_key", "github_token", "slack_token", "api_key", "jwt", "bearer_token",
                "password", "access_token", "secret_key", "credential", "connection_string", "email", "high_entropy_secret", "ip_address", "access_code"}
@@ -230,7 +228,7 @@ def merge(items: list[OCRItem], detections: list[Detection], image=None) -> list
         others = [d for d in dets if d["source"] not in SPECIFIC]
 
         groups = _group_spans(specific)
-        # Attach classifier detections to any specific group they overlap.
+        # Attach entropy detections to any specific group they overlap.
         leftover = []
         for c in others:
             hits = [g for g in groups

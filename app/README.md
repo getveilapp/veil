@@ -2,23 +2,22 @@
 
 The Python engine and desktop app. Run every command below from this `app/` folder.
 
-    screenshot -> OCR -> regex + NER + classifier -> merge -> popup editor (only if flagged) -> redacted copy
+    screenshot -> OCR -> regex + form fields + PII model + entropy -> merge -> popup editor (only if flagged) -> redacted copy
 
 ## Getting started (Python 3.12)
 
-**1. Install the Tesseract OCR program**
+**1. Install the Tesseract OCR program** (Windows and Linux; macOS uses its built-in Vision OCR)
 
-- macOS: `brew install tesseract`
+- macOS: optional, `brew install tesseract` for `VEIL_OCR=tesseract`
 - Windows: installer from https://github.com/UB-Mannheim/tesseract/wiki. The default install path is found
   automatically, or set `TESSERACT_CMD` to the full path of `tesseract.exe`.
 
-**2. Install the Python packages and language models** (from `app/`)
+**2. Install the Python packages and the PII model** (from `app/`)
 
     python3.12 -m venv .venv
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
-    python -m spacy download en_core_web_sm
-    python -m spacy download en_core_web_md
+    python ../packaging/fetch_models.py
 
 **3. Send screenshots to the clipboard**
 
@@ -63,27 +62,29 @@ screenshot, open an image in the editor directly:
     python evaluate.py --examples                # metrics on data/ (+ redacted examples in results/)
     python evaluate.py --data data/heldout --out results/heldout   # held-out set
     python data/make_synthetic.py [--heldout]    # regenerate synthetic screenshots
-    python classifier.py                         # retrain the line classifier, print CV accuracy
+    python data/make_web.py [--check]            # regenerate the web/chat/form benchmark (needs Chrome, pip install faker)
+    python evaluate.py --data data/web/dev --out results/web_dev   # the benchmark (data/web/holdout: report only)
 
-Set `VEIL_OCR=easyocr` to use EasyOCR instead of Tesseract.
+Set `VEIL_OCR=tesseract` or `=easyocr` to override the OCR engine, `VEIL_PII_MODEL` / `VEIL_PII_THRESHOLD`
+to try another PII model in `models/` or another cut-off. Results: `results/BENCHMARK.md`.
 
 ## How it works
 
-1. **OCR** (`ocr.py`): grayscale, invert dark themes, upscale small images 2x, then Tesseract (fed through
-   stdin, so nothing is written to disk). Spaces OCR invents inside tokens ("examp le.com") are removed by
+1. **OCR** (`ocr.py`): on macOS, Apple's Vision framework (in memory). Elsewhere: grayscale, invert dark
+   themes, upscale small images 2x, then Tesseract (fed through stdin, so nothing is written to disk). Spaces OCR invents inside tokens ("examp le.com") are removed by
    measuring the pixel gap. Words are grouped into lines, split at large horizontal gaps.
 2. **Detectors** each return character spans inside OCR lines:
    - `regex_detector.py`: provider keys (AWS, GitHub, Slack, Stripe, Google, OpenAI), JWTs, private keys,
      connection strings, `KEY=value` / `password is ...` credentials (named by kind: API key, token, ...),
      emails, phones, SSNs, credit cards (Luhn-checked), card expiry, CVV, PINs and access codes, bank and
      routing numbers, IBANs, IDs and licenses, DOBs, IPv4/IPv6, recovery phrases, salary.
-   - `ner.py`: spaCy on the whole screenshot's text rebuilt in reading order, mapped back to OCR lines.
-     A person needs two models to agree (`en_core_web_sm` + `en_core_web_md`) or a cue ("Name:", "Hi,").
-     Organizations and places need a cue ("Company:", "Ships to"). Patterns for addresses, city + ZIP, chat senders
-     ("Maria Gonzalez 10:42 AM") and greetings ("Hi, Alex").
-   - `classifier.py`: char n-gram TF-IDF + logistic regression line classifier trained on a synthetic
-     template corpus, plus a Shannon-entropy detector for random-looking tokens. Only flags lines that contain a value;
-     skips UUIDs and hashes.
+   - `fields.py`: form labels paired with their value box by layout (right on the same row, or just below),
+     so "Expiry" + "05/27" in separate boxes is still a card expiry. Only the value is boxed.
+   - `pii_model.py`: a small transformer (int8 ONNX, MIT-licensed `nym-pii-multilingual-small`) over the whole
+     screenshot's text rebuilt in reading order, in overlapping 384-token windows, mapped back to OCR lines.
+     Names, addresses, IDs, card numbers and more. Companies and cities only count next to a person's name;
+     PINs, IDs and birthdays need a cue on their line.
+   - `entropy.py`: random-looking tokens (Shannon entropy), skipping UUIDs and hashes.
 3. **Merge** (`merge.py`): unions overlapping spans, keeps the most severe label and most specific
    category, combines scores, and maps spans to pixel boxes. Boxes are snapped to word positions measured
    from the image, so proportional fonts don't leave the edge of a secret readable. If part of a secret,

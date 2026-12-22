@@ -30,6 +30,10 @@ assert found(pii_model, "Ships to Springfield, 62701") == ["Springfield, 62701"]
 assert found(pii_model, "Plano, TX 75074") and not found(pii_model, "Order 88120-B is being prepared")
 assert found(pii_model, "3000 Northside Blvd") == ["3000 Northside Blvd"]
 assert found(entropy, "key is zX81kQp02LmN7vRt93Bd")
+assert found(entropy, "secret wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
+for line in ["getUserById2 handleClick404Error", "File names: Screenshot2026-12-21at10.42, IMG_20261221_143055",
+             "Edited2hoursagobySam", "useEffect2Cleanup.tsx"]:
+    assert not found(entropy, line), line
 
 def kinds(line):
     return [(k, line[s:e]) for s, e, k, _, _ in regex_detector.find_spans(line)]

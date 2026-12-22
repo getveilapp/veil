@@ -12,6 +12,7 @@ from schema import Detection, OCRItem
 TOKEN = re.compile(r"[A-Za-z0-9+/_\-.]{16,}={0,2}")
 # UUIDs and bare git/MD5/SHA hashes are identifiers. ponytail: a real hex key with no "key="
 # or similar before it is skipped too; the regexes catch it when it is labelled.
+WORD = re.compile(r"[A-Z]?[a-z]{2,}")  # "handle", "Click": parts of names, not of keys
 NOT_SECRET = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32}|[0-9a-fA-F]{40}|[0-9a-fA-F]{64}")
 
 
@@ -29,6 +30,11 @@ def looks_random(tok: str) -> float:
         return 0.0  # paths, domains, dotted names
     classes = sum([any(c.islower() for c in t), any(c.isupper() for c in t), any(c.isdigit() for c in t)])
     if classes < 2 or not any(c.isdigit() for c in t):  # no digit: hyphenated words, not a key
+        return 0.0
+    if sum(c.isalpha() for c in t) < len(t) / 2:  # mostly digits: dates, file numbering ("IMG_20261221_1430")
+        return 0.0
+    words = sum(len(w) for w in WORD.findall(t) if any(v in w.lower() for v in "aeiouy"))
+    if words >= len(t) / 2:  # mostly words: code names, file names, words OCR glued together
         return 0.0
     h = shannon_entropy(t)
     if h < 3.5:

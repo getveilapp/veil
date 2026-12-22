@@ -26,8 +26,8 @@ def looks_random(tok: str) -> float:
     t = tok.strip(".=-_")
     if NOT_SECRET.fullmatch(t):
         return 0.0
-    if len(t) < 16 or "/" in t and t.count("/") > 3 or t.count(".") > 2:
-        return 0.0  # paths, domains, dotted names
+    if len(t) < 16 or t.count(".") > 2 or re.search(r"\.[A-Za-z]{2,4}$", t):
+        return 0.0  # file names, domains, dotted names
     classes = sum([any(c.islower() for c in t), any(c.isupper() for c in t), any(c.isdigit() for c in t)])
     if classes < 2 or not any(c.isdigit() for c in t):  # no digit: hyphenated words, not a key
         return 0.0

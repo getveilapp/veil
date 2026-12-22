@@ -177,6 +177,7 @@ def _join(spans, text):
 # Types the model over-calls: kept only with a cue on the same line, and never on order/tracking lines.
 CUES = {"access_code": re.compile(r"(?i)\b(?:pin|cvv|cvc|security code|passcode|code)\b"),
         "id_number": re.compile(r"(?i)\b(?:id|license|licence|passport|ssn|tax|mrn|medical|member|insurance|dl)\b"),
+        "bank_account": re.compile(r"(?i)\b(?:account|acct|a/c|iban|routing|bank|checking|savings|sort code)\b"),
         "date_of_birth": re.compile(r"(?i)\b(?:born|birth|dob|d\.o\.b|birthday|bday)\b")}
 NOT_PRIVATE = re.compile(r"(?i)\b(?:tracking|order|invoice|ticket|ref(?:erence)?|sku|item|confirmation)\b")
 

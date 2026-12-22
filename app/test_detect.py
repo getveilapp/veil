@@ -31,8 +31,10 @@ assert found(pii_model, "Plano, TX 75074") and not found(pii_model, "Order 88120
 assert found(pii_model, "3000 Northside Blvd") == ["3000 Northside Blvd"]
 assert found(entropy, "key is zX81kQp02LmN7vRt93Bd")
 assert found(entropy, "secret wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY")
+assert found(entropy, "dGhpc2lz/YS9mYWtl/c2VjcmV0/a2V5MTIz/eA==")
 for line in ["getUserById2 handleClick404Error", "File names: Screenshot2026-12-21at10.42, IMG_20261221_143055",
-             "Edited2hoursagobySam", "useEffect2Cleanup.tsx"]:
+             "Edited2hoursagobySam", "useEffect2Cleanup.tsx", "Q4_Report_Final_v2_2026.pdf",
+             "src/components/Button2/index"]:
     assert not found(entropy, line), line
 
 def kinds(line):
@@ -66,6 +68,8 @@ t = "login: bob / Summer2026!"
 assert t[slice(*merge._whole_token(t, 13, 24))] == "Summer2026!"
 t = "password:abc123."
 assert t[slice(*merge._whole_token(t, 9, 12))] == "abc123"
+t = "reset: https://example.com/reset?token=Kx9vT2mLqR8wZ4nB now"
+assert t[slice(*merge._whole_token(t, 39, 55))] == "https://example.com/reset?token=Kx9vT2mLqR8wZ4nB"
 
 # plain words and numbers are never joined
 assert not any(ocr.TECH.search(w) for w in ("January", "2025", "Branches", "Hello"))

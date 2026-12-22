@@ -44,8 +44,9 @@ def span_box(item: OCRItem, start: int, end: int, pad: int = 2) -> Box:
 
 def _whole_token(text: str, start: int, end: int) -> tuple[int, int]:
     """Grow a span to the edges of its token, so a half-matched secret is never half visible."""
-    url = "://" in text[:end]  # ":" separates "password:value" but belongs inside a URL
-    while start > 0 and text[start - 1] not in LEFT_STOP and (url or text[start - 1] != ":"):
+    url = "://" in text[text.rfind(" ", 0, start) + 1:end]  # ":" separates "password:value" but belongs inside a URL
+    stops = LEFT_STOP - {"="} if url else LEFT_STOP  # a token in a link hides the whole link
+    while start > 0 and text[start - 1] not in stops and (url or text[start - 1] != ":"):
         start -= 1
     matched = end
     while end < len(text) and text[end] not in RIGHT_STOP:

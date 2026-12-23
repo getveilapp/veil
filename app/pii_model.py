@@ -194,6 +194,8 @@ def _keep(cat, s, e, text, name_lines):
         return False  # a number alone ("8080") is never an address
     if cat[0] == "password" and len(span) < 6:
         return False
+    if cat[0] == "phone" and max(sum(c.isdigit() for c in run) for run in re.findall(r"[\d()+\-. ]+", span) or [""]) < 7:
+        return False  # 7+ digits in one unbroken run; not "+9", "(171)" or chess moves "2. Bc4 d6 3. Qh5"
     if cat[0] in ("organization", "location"):
         n = _line(text, s)
         return bool(name_lines & {n - 1, n, n + 1})

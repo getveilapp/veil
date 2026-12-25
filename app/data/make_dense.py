@@ -255,8 +255,66 @@ def crm(k):
             f'<th>Email</th><th>Stage</th><th>Deal</th><th>Last touch</th></tr>{"".join(rows)}</table></div>'), (1200, 700)
 
 
+def gradebook(k):
+    rows = []
+    for _ in range(14):
+        n = k.name()
+        rows.append(f"<tr><td>{k.r.randint(10**6, 10**7)}</td><td>{pii(n, 'name')}</td>" +
+                    "".join(f"<td>{k.r.randint(55, 100)}</td>" for _ in range(5)) +
+                    f"<td>{k.r.choice(['A', 'A-', 'B+', 'B', 'C'])}</td><td>{k.r.randint(80, 100)}%</td></tr>")
+    return (f'{STYLE}<div class="pad"><h2>BIO {k.r.randint(100, 499)} · Section {k.r.randint(1, 9)}</h2><table><tr><th>ID</th><th>Student</th>'
+            f'<th>HW1</th><th>HW2</th><th>Quiz</th><th>Mid</th><th>Lab</th><th>Grade</th><th>Attend</th></tr>{"".join(rows)}</table></div>'), (1100, 660)
+
+
+def hotel(k):
+    n = k.name()
+    return (f'{STYLE}<div class="pad"><h2>Reservation confirmed</h2><div class="grid">'
+            f'<div><div class="lab">Guest</div>{pii(n, "name")}</div><div><div class="lab">Confirmation</div>{k.r.randint(10**8, 10**9)}</div>'
+            f'<div><div class="lab">Check-in</div>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/27 · 3:00 PM</div><div><div class="lab">Check-out</div>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/27 · 11:00 AM</div>'
+            f'<div><div class="lab">Room</div>{k.r.randint(2, 30)}{k.r.randint(10, 40)} · King · Floor {k.r.randint(2, 30)}</div><div><div class="lab">Rate</div>{k.price()}/night x {k.r.randint(1, 9)}</div>'
+            f'<div><div class="lab">Phone</div>{pii(k.phone(), "phone")}</div><div><div class="lab">Email</div>{pii(k.email(n), "email")}</div>'
+            f'<div><div class="lab">Card</div>{pii(k.card(), "credit_card")}</div><div><div class="lab">Expires</div>{pii(k.expiry(), "card_expiry")}</div>'
+            f'<div><div class="lab">Loyalty #</div>{k.r.randint(10**8, 10**9)}</div><div><div class="lab">Taxes</div>{k.price()}</div></div>'
+            f'<div class="muted">Front desk {pii("1-800-555-0177", "phone", "potentially_sensitive")} · Wi-Fi code: GUEST{k.r.randint(1000, 9999)}</div></div>'), (1000, 640)
+
+
+def logs(k):
+    lines = []
+    for _ in range(18):
+        lvl = k.r.choice(["INFO", "INFO", "WARN", "ERROR", "DEBUG"])
+        msg = k.r.choice([
+            f"GET /api/v2/orders/{k.r.randint(10**5, 10**6)} 200 {k.r.randint(3, 900)}ms",
+            f"user={pii(k.email(), 'email')} login ok from {pii(ip(k), 'ip_address', 'potentially_sensitive')}",
+            f"retry {k.r.randint(1, 5)}/5 job=reindex-{k.r.randint(100, 999)} shard={k.r.randint(0, 63)}",
+            f"cache miss key=session:{''.join(k.r.choice('0123456789abcdef') for _ in range(12))} ttl={k.r.randint(60, 3600)}s",
+            f"payment declined order={k.order()} code={k.r.randint(1000, 9999)}",
+            f"heap {k.r.randint(100, 900)}MB/{k.r.randint(1, 4)}GB gc pause {k.r.randint(1, 90)}ms"])
+        lines.append(f"2026-12-{k.r.randint(10, 28)}T{k.r.randint(0, 23):02d}:{k.r.randint(0, 59):02d}:{k.r.randint(0, 59):02d}.{k.r.randint(0, 999):03d}Z {lvl:5} [{k.r.choice(['api', 'worker', 'auth'])}-{k.r.randint(1, 9)}] {msg}")
+    return f'{STYLE}<div class="mono small" style="padding:14px">{"<br>".join(lines)}</div>', (1200, 560)
+
+
+def shipping(k):
+    n = k.name()
+    steps = "".join(f'<div class="frow"><div class="muted" style="width:170px">{k.r.choice(["Dec", "Jan"])} {k.r.randint(1, 28)}, {k.time()}</div>'
+                    f'<div style="flex:1">{e}</div><div class="muted">{c}</div></div>'
+                    for e, c in [("Delivered, front door", k.f.city()), ("Out for delivery", k.f.city()), ("Arrived at facility", k.f.city()),
+                                 ("Departed facility", k.f.city()), ("In transit", k.f.city()), ("Label created", k.f.city())])
+    return (f'{STYLE}<div class="pad"><h2>Tracking 9400 {k.r.randint(1000, 9999)} {k.r.randint(1000, 9999)} {k.r.randint(1000, 9999)} {k.r.randint(10, 99)}</h2>'
+            f'<div class="muted">Weight {k.r.randint(1, 30)}.{k.r.randint(0, 9)} lb · {k.r.randint(5, 30)}x{k.r.randint(5, 30)}x{k.r.randint(2, 20)} in · Service: Ground</div>'
+            f'{steps}<hr><b>Deliver to</b><div>{pii(n, "name")}</div><div>{pii(k.street(), "address")}</div><div>{pii(k.city_line(), "address")}</div></div>'), (1000, 640)
+
+
+def invoices(k):
+    rows = "".join(f"<tr><td>INV-{k.r.randint(2026000, 2026999)}</td><td>{pii(k.f.company()[:20], 'organization', 'potentially_sensitive')}</td>"
+                   f"<td>{pii(k.name(), 'name')}</td><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</td><td>Net {k.r.choice([15, 30, 60])}</td>"
+                   f"<td>${num(k, 100, 90000)}.{k.r.randint(0, 99):02d}</td><td>{k.r.choice(['Paid', 'Overdue', 'Draft'])}</td></tr>" for _ in range(14))
+    return (f'{STYLE}<div class="pad"><h2>Invoices</h2><table><tr><th>Number</th><th>Client</th><th>Contact</th><th>Issued</th>'
+            f'<th>Terms</th><th>Amount</th><th>Status</th></tr>{rows}</table></div>'), (1150, 660)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
-         "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm}
+         "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
+         "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices}
 
 
 def build(templates, seeds, out_dir, variants):

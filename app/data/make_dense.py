@@ -543,6 +543,56 @@ def directions(k):
             f'<div class="muted">From {pii(k.street(), "address")} to {k.f.city()} Airport · via I-{k.r.randint(5, 95)}</div>{steps}</div>'), (900, 620)
 
 
+def thread(k):
+    people = [k.name() for _ in range(3)]
+    msgs = []
+    for i in range(4):
+        a, b = people[i % 3], people[(i + 1) % 3]
+        msgs.append(f'<div class="small" style="border-left:3px solid var(--line);padding-left:10px;margin:8px 0">'
+                    f'<div class="muted">On {k.r.choice(["Mon", "Tue", "Wed"])}, Dec {k.r.randint(1, 28)}, 2026 at {k.time()} {pii(a, "name")} '
+                    f'&lt;{pii(k.email(a), "email")}&gt; wrote:</div><div>{k.f.paragraph(nb_sentences=2)}</div>'
+                    f'<div class="muted">-- <br>{pii(a, "name")} | {k.f.job()} | {pii(k.phone(), "phone")}</div></div>')
+    return f'{STYLE}<div class="pad"><h2>Re: Re: Fwd: Q1 planning</h2>{"".join(msgs)}</div>', (1000, 780)
+
+
+def delivery(k):
+    n = k.name()
+    items = "".join(f'<div class="frow small"><div style="flex:1">{k.r.randint(1, 3)}x {k.r.choice(["Pad Thai", "Burrito Bowl", "Margherita", "Ramen", "Caesar Salad"])} '
+                    f'<span class="muted">({k.r.choice(["no onions", "extra spicy", "large", "gluten free"])})</span></div><div>{k.price()}</div></div>' for _ in range(6))
+    return (f'{STYLE}<div class="pad"><h2>Order #{k.r.randint(1000, 9999)} · Arriving {k.time()}</h2><div class="muted">Driver {pii(k.f.first_name(), "name")} · '
+            f'{k.r.choice(["Toyota Prius", "Honda Civic"])} · {"".join(k.r.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(7))} · ★ 4.{k.r.randint(5, 9)}</div>'
+            f'{items}<hr><div class="frow small"><div style="flex:1">Subtotal · Fees · Tip {k.r.randint(10, 25)}%</div><div>{k.price()}</div></div>'
+            f'<b>Deliver to</b><div>{pii(n, "name")} · {pii(k.street(), "address")}, Apt {k.r.randint(1, 30)}{k.r.choice("ABCD")}</div>'
+            f'<div class="muted small">Gate code {pii(k.r.randint(1000, 9999), "access_code")} · leave at door</div></div>'), (900, 700)
+
+
+def realestate(k):
+    facts = "".join(f'<div class="tile small"><div class="muted">{a}</div>{b}</div>' for a, b in [
+        ("Price", f"${num(k, 300000, 2900000)}"), ("Beds", k.r.randint(1, 6)), ("Baths", f"{k.r.randint(1, 4)}.{k.r.choice([0, 5])}"),
+        ("Sq ft", num(k, 600, 5000)), ("Lot", f"{k.r.randint(1, 9)}.{k.r.randint(10, 99)} acres"), ("Built", k.r.randint(1920, 2024)),
+        ("HOA", f"${k.r.randint(0, 900)}/mo"), ("MLS #", k.r.randint(10**7, 10**8))])
+    return (f'{STYLE}<div class="pad"><h2>{k.f.street_address()}, {k.f.city()}</h2><div class="grid">{facts}</div>'
+            f'<div>Listed by {pii(k.name(), "name")} · {k.f.company()} Realty · {pii(k.phone(), "phone")}</div>'
+            f'<p class="small">{k.f.paragraph(nb_sentences=4)}</p></div>'), (1000, 660)
+
+
+def tickets(k):
+    n = k.name()
+    rows = "".join(f'<div class="tile small" style="margin-bottom:8px"><b>{k.f.catch_phrase()} Tour</b> · {k.f.city()} Arena<div>'
+                   f'Sec {k.r.randint(100, 330)} · Row {k.r.choice("ABCDEFGHJK")}{k.r.randint(1, 30)} · Seat {k.r.randint(1, 30)} · Gate {k.r.choice("ABCD")}</div>'
+                   f'<div class="muted">{k.r.choice(["Sat", "Fri"])} {k.r.randint(1, 12)}/{k.r.randint(1, 28)}/27 · Doors {k.time()} · Barcode {k.r.randint(10**11, 10**12)}</div></div>'
+                   for _ in range(4))
+    return f'{STYLE}<div class="pad"><h2>My tickets · {pii(n, "name")}</h2>{rows}</div>', (900, 680)
+
+
+def timesheet(k):
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    rows = "".join(f"<tr><td>{p}</td>" + "".join(f"<td>{k.r.randint(0, 9)}.{k.r.choice([0, 25, 5, 75])}</td>" for _ in days) +
+                   f"<td>{k.r.randint(10, 45)}.{k.r.choice([0, 5])}</td></tr>" for p in [f"PRJ-{k.r.randint(100, 999)} {k.f.bs()[:20]}" for _ in range(8)])
+    return (f'{STYLE}<div class="pad"><h2>Timesheet · {pii(k.name(), "name")} · Week {k.r.randint(1, 52)}</h2><div class="muted">Employee #{k.r.randint(10**4, 10**5)} · '
+            f'Approver {pii(k.name(), "name")}</div><table><tr><th>Project</th>{"".join(f"<th>{d}</th>" for d in days)}<th>Total</th></tr>{rows}</table></div>'), (1100, 560)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -550,7 +600,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager,
          "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions,
          "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio,
-         "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions}
+         "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions,
+         "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet}
 
 
 def build(templates, seeds, out_dir, variants):

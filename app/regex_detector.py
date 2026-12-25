@@ -106,7 +106,7 @@ RULES = [
     ("password", S, 0.8, re.compile(
         r"(?i)\b(?:login|logon|creds?|credentials)\b\s*:?\s*\S+\s*/\s*(?P<v>\S{4,})"), has_digit),
     ("access_code", S, 0.85, re.compile(
-        r"(?i)\b" + CODE_NAMES + r"\s*(?:is|are|was|[:=#])\s*(?P<v>[\w-]*\d[\w-]*(?:[ ,]+[\w-]*\d[\w-]*)*)"),
+        r"(?i)\b" + CODE_NAMES + r"\s*(?:(?:is|are|was|[:=#])\s*)?(?P<v>[\w-]*\d[\w-]*(?:[ ,]+[\w-]*\d[\w-]*)*)"),
      lambda v: len(v) >= 3),
     ("recovery_phrase", S, 0.85, re.compile(
         r"(?i)\b(?:recovery|seed|secret|backup|mnemonic) (?:phrase|words)\s*(?:is|are|[:=])\s*(?P<v>[a-z]+(?: [a-z]+){3,23})")),

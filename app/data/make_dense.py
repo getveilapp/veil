@@ -197,7 +197,66 @@ def stocks(k):
             f'<table><tr><th>Symbol</th><th>Shares</th><th>Price</th><th>Day</th><th>Value</th><th>Volume</th></tr>{rows}</table></div>'), (1000, 680)
 
 
-ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks}
+def medical(k):
+    n = k.name()
+    labs = "".join(f"<tr><td>{t}</td><td>{k.r.randint(1, 300)}.{k.r.randint(0, 9)}</td><td>{u}</td><td>{a}-{b}</td>"
+                   f"<td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</td><td>{k.r.choice(['', 'H', 'L'])}</td></tr>"
+                   for t, u, a, b in [("Glucose", "mg/dL", 70, 99), ("HbA1c", "%", 4, 5.6), ("LDL", "mg/dL", 0, 99),
+                                      ("TSH", "mIU/L", 0.4, 4.0), ("Hemoglobin", "g/dL", 13, 17), ("WBC", "K/uL", 4, 11),
+                                      ("Platelets", "K/uL", 150, 400), ("Creatinine", "mg/dL", 0.7, 1.3)])
+    return (f'{STYLE}<div class="pad"><h2>Lab results</h2><div class="grid"><div>Patient: {pii(n, "name")}</div>'
+            f'<div>DOB: {pii(k.dob(), "date_of_birth")}</div><div>MRN: {pii(str(k.r.randint(10**6, 10**7)), "id_number")}</div>'
+            f'<div>Provider: Dr. {pii(k.f.last_name(), "name")}</div><div>Encounter {k.r.randint(10**5, 10**6)}</div>'
+            f'<div>Room {k.r.randint(100, 499)}{k.r.choice("AB")}</div></div><table><tr><th>Test</th><th>Result</th><th>Units</th>'
+            f'<th>Range</th><th>Date</th><th>Flag</th></tr>{labs}</table></div>'), (1000, 680)
+
+
+def payroll(k):
+    rows = []
+    for _ in range(12):
+        n = k.name()
+        rows.append(f"<tr><td>E{k.r.randint(1000, 9999)}</td><td>{pii(n, 'name')}</td><td>{k.f.job()[:22]}</td>"
+                    f"<td>${num(k, 40000, 220000)}</td><td>{k.r.randint(60, 90)}.{k.r.randint(0, 99):02d}</td>"
+                    f"<td>{pii(k.f.ssn(), 'ssn')}</td><td>CC-{k.r.randint(100, 999)}</td></tr>")
+    return (f'{STYLE}<div class="pad"><h2>Payroll run · Period {k.r.randint(1, 26)} of 26</h2><table><tr><th>Emp #</th>'
+            f'<th>Name</th><th>Title</th><th>Salary</th><th>Hours</th><th>SSN</th><th>Cost ctr</th></tr>{"".join(rows)}</table></div>'), (1150, 640)
+
+
+def kanban(k):
+    cols = []
+    for c in ["Backlog", "In progress", "Review", "Done"]:
+        cards = "".join(f'<div class="tile small" style="margin-bottom:8px"><div class="muted">ENG-{k.r.randint(100, 4999)} · '
+                        f'{k.r.choice(["P0", "P1", "P2"])} · {k.r.randint(1, 13)} pts</div><div>{k.f.bs().capitalize()}</div>'
+                        f'<div class="muted">{pii(k.name(), "name")} · due {k.r.randint(1, 12)}/{k.r.randint(1, 28)}</div></div>'
+                        for _ in range(k.r.randint(2, 4)))
+        cols.append(f'<div style="flex:1"><b>{c}</b> <span class="muted">{k.r.randint(2, 30)}</span>{cards}</div>')
+    return f'{STYLE}<div class="pad"><h2>Sprint {k.r.randint(10, 99)}</h2><div class="tiles">{"".join(cols)}</div></div>', (1150, 720)
+
+
+def crypto(k):
+    rows = "".join(f"<tr><td>{k.r.choice(['Sent', 'Received', 'Swap'])}</td><td>{k.r.randint(0, 99)}.{k.r.randint(0, 9999):04d} "
+                   f"{k.r.choice(['ETH', 'BTC', 'SOL', 'USDC'])}</td><td>0x{''.join(k.r.choice('0123456789abcdef') for _ in range(6))}…"
+                   f"{''.join(k.r.choice('0123456789abcdef') for _ in range(4))}</td><td>{k.r.randint(1, 30)} Dec</td>"
+                   f"<td>${num(k, 10, 50000)}</td></tr>" for _ in range(12))
+    seed = " ".join(k.f.word() for _ in range(12))
+    return (f'{STYLE}<div class="pad"><h2>Wallet</h2><div class="mono small">0x{"".join(k.r.choice("0123456789abcdef") for _ in range(40))}</div>'
+            f'<div class="muted">Recovery phrase: {pii(seed, "recovery_phrase")}</div><table><tr><th>Type</th><th>Amount</th>'
+            f'<th>Tx</th><th>Date</th><th>Value</th></tr>{rows}</table></div>'), (1000, 680)
+
+
+def crm(k):
+    rows = []
+    for _ in range(14):
+        n = k.name()
+        rows.append(f"<tr><td>{pii(n, 'name')}</td><td>{pii(k.f.company()[:20], 'organization', 'potentially_sensitive')}</td><td>{pii(k.phone(), 'phone')}</td>"
+                    f"<td>{pii(k.email(n), 'email')}</td><td>{k.r.choice(['Lead', 'Qualified', 'Won', 'Lost'])}</td>"
+                    f"<td>${num(k, 1000, 250000)}</td><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</td></tr>")
+    return (f'{STYLE}<div class="pad"><h2>Contacts · {num(k, 100, 5000)}</h2><table><tr><th>Name</th><th>Company</th><th>Phone</th>'
+            f'<th>Email</th><th>Stage</th><th>Deal</th><th>Last touch</th></tr>{"".join(rows)}</table></div>'), (1200, 700)
+
+
+ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
+         "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm}
 
 
 def build(templates, seeds, out_dir, variants):

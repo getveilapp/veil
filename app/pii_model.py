@@ -182,6 +182,14 @@ CUES = {"access_code": re.compile(r"(?i)\b(?:pin|cvv|cvc|security code|passcode|
 NOT_PRIVATE = re.compile(r"(?i)\b(?:tracking|order|invoice|ticket|ref(?:erence)?|sku|item|confirmation)\b")
 
 
+# What a value of each type must look like. The model labels by context, so on dense screens it calls
+# "$17" an email, "40.73" an IBAN and a shortened wallet address "0x9b1e80...296f" a password.
+SHAPE = {"email": lambda v: re.search(r"\S@\S+\.\w", v),
+         "iban": lambda v: re.match(r"[A-Z]{2}\d{2}[A-Z0-9]{11,}$", v.replace(" ", "")),
+         "credit_card": lambda v: 13 <= sum(c.isdigit() for c in v) <= 19,
+         "password": lambda v: not re.search(r"\.\.|…|^[0O]x[0-9a-fA-F]{4}", v)}
+
+
 def _line(text, i):
     return text.count("\n", 0, i)
 
@@ -193,6 +201,10 @@ def _keep(cat, s, e, text, name_lines):
     if cat[0] == "address" and not re.search(r"[A-Za-z]{2}", span):
         return False  # a number alone ("8080") is never an address
     if cat[0] == "password" and len(span) < 6:
+        return False
+    if cat[0] == "password":  # judge the whole word: the model may tag only "fdfd81" of "Oxfdfd81…c025"
+        span = re.search(r"\S*$", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()
+    if cat[0] in SHAPE and not SHAPE[cat[0]](span.strip()):
         return False
     if cat[0] == "phone" and max(sum(c.isdigit() for c in run) for run in re.findall(r"[\d()+\-. ]+", span) or [""]) < 7:
         return False  # 7+ digits in one unbroken run; not "+9", "(171)" or chess moves "2. Bc4 d6 3. Qh5"

@@ -20,6 +20,9 @@ assert not found(pii_model, *page), found(pii_model, *page)
 assert not found(entropy, *page), found(entropy, *page)
 chess = ["5 2. Bc4 d6 3. Qh5 Nd7 4. b4 b6 5. Qxf7#", "EffectiveMin (314) +9", "9:44", "shazistiredd (171) -229", "9:19"]
 assert not found(pii_model, *chess), found(pii_model, *chess)  # move numbers and ratings are not phones
+wallet = ["Sent 64.8957 USDC 0x9b1e80...296f 12 Dec $17", "Received 40.73 ETH Oxfdfd81…c025 3 Dec $233"]
+assert not [f for f in found(pii_model, *wallet) if "$" in f or "fd" in f or "296f" in f], found(pii_model, *wallet)
+assert pii_model.SHAPE["iban"]("GB82 WEST 1234 5698 7654 32") and pii_model.SHAPE["email"]("a.b@example.com")
 bank = ["Date Description Reference Amount", "POS SMITH LLC 4411 REF 6519240377 -$54.10", "123343", "905619", "2/28"]
 assert not [f for f in found(pii_model, *bank) if f.strip().replace("/", "").isdigit()], found(pii_model, *bank)
 assert not found(entropy, "grid-template-Columns-layout")

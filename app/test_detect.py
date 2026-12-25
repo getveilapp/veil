@@ -30,6 +30,9 @@ links = ["check this https://youtu.be/cpPc0Rh9tQa", "Portfolio · youtube.com/@r
 assert not found(pii_model, *links) and not found(entropy, *links), (found(pii_model, *links), found(entropy, *links))
 assert entropy.plain_link("youtu.be/x") and not entropy.plain_link("https://a.com/reset?token=Kx9vT2mLqR8wZ4nB")
 assert found(regex_detector, "Gate code 5247 • leave at door") == ["5247"]  # no colon between name and code
+chat = ["Chat with us", "Aaron: Hi! I'm Aaron from support.", "Katelyn Farmer: my order never arrived",
+        "Aaron: Can you confirm the email?", "Katelyn Farmer: 8013", "Note: replies within 1 day", "Note: or call us"]
+assert found(regex_detector, *chat) == ["Aaron", "Katelyn Farmer", "Aaron", "Katelyn Farmer"], found(regex_detector, *chat)
 codes = ["Two-factor backup codes", "6310-7361", "2586-6071 2489-8756", "Version 2.4"]
 assert found(regex_detector, *codes) == ["6310-7361", "2586-6071", "2489-8756"], found(regex_detector, *codes)
 assert not found(regex_detector, "Order history", "6310-7361")  # no backup-codes heading: just a number

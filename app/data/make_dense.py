@@ -714,6 +714,53 @@ def dmv(k):
             f'<div>Fee ${k.r.randint(50, 400)}.00 · Expires {k.r.randint(1, 12)}/{k.r.randint(27, 30)}</div></div></div>'), (1000, 440)
 
 
+def reviews(k):
+    rows = "".join(f'<div style="margin-bottom:10px"><b>{pii(n, "name")}</b> <span class="muted small">★{k.r.randint(1, 5)} · Verified purchase · {k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</span>'
+                   f'<div class="small">{k.f.paragraph(nb_sentences=2)}</div><div class="muted small">{k.r.randint(0, 300)} people found this helpful</div></div>'
+                   for n in [k.name() for _ in range(5)])
+    return f'{STYLE}<div class="pad"><h2>{k.f.catch_phrase()} · ★ 4.{k.r.randint(0, 9)} ({num(k, 100, 90000)})</h2>{rows}</div>', (1000, 780)
+
+
+def forum(k):
+    posts = "".join(f'<div class="msg"><div class="av">{k.initials(n)}</div><div><b>{n.split()[0].lower()}_{k.r.randint(1, 999)}</b> '
+                    f'<span class="muted small">· {k.r.randint(1, 23)}h · {k.r.randint(1, 900)} pts</span><div class="small">{k.f.paragraph(nb_sentences=2)}</div></div></div>'
+                    for n in [k.name() for _ in range(6)])
+    return f'{STYLE}<div class="pad"><h2>r/{k.f.word()} · {k.f.sentence(nb_words=8)}</h2>{posts}</div>', (1000, 780)
+
+
+def supportchat(k):
+    n, agent = k.name(), k.f.first_name()
+    lines = [(agent, f"Hi! I'm {pii(agent, 'name')} from support. How can I help?"),
+             (n, f"my order {k.order()} never arrived"),
+             (agent, "Sorry about that. Can you confirm the email on the account?"),
+             (n, f"{pii(k.email(n), 'email')}"),
+             (agent, "Thanks. And the last 4 of the card?"),
+             (n, f"{k.r.randint(1000, 9999)}"),
+             (agent, f"Got it. I've issued a refund of {k.price()}, ref RF-{k.r.randint(10**5, 10**6)}. Anything else?"),
+             (n, f"can you also update my number to {pii(k.phone(), 'phone')}")]
+    rows = "".join(f'<div class="small" style="margin:6px 0"><b>{pii(w, "name")}</b>: {t}</div>' for w, t in lines)
+    return f'{STYLE}<div class="pad" style="max-width:600px"><h2>Chat with us</h2>{rows}</div>', (700, 620)
+
+
+def appstore(k):
+    return (f'{STYLE}<div class="pad"><h2>{k.f.word().title()}{k.r.choice(["ly", "ify", " Pro", "Hub"])}</h2><div class="muted">{k.f.company()} · '
+            f'{k.r.choice(["Productivity", "Photo & Video", "Finance"])} · #{k.r.randint(1, 99)} in charts</div><div class="tiles">' +
+            "".join(f'<div class="tile small"><div class="muted">{a}</div>{b}</div>' for a, b in [
+                ("Ratings", f"{num(k, 100, 900000)}"), ("Age", f"{k.r.choice([4, 9, 12, 17])}+"), ("Size", f"{k.r.randint(20, 900)} MB"),
+                ("Version", f"{k.r.randint(1, 9)}.{k.r.randint(0, 20)}.{k.r.randint(0, 9)}"), ("Languages", f"EN + {k.r.randint(1, 30)}")]) +
+            f'</div><p class="small">{k.f.paragraph(nb_sentences=4)}</p><div class="small">Developer support: {pii("support@" + k.f.domain_name(), "email", "potentially_sensitive")}</div></div>'), (1000, 560)
+
+
+def loanapp(k):
+    n = k.name()
+    rows = "".join(f'<div class="frow small"><div class="lab">{a}</div><div class="inp">{b}</div></div>' for a, b in [
+        ("Full legal name", pii(n, "name")), ("Date of birth", pii(k.dob(), "date_of_birth")), ("SSN", pii(k.f.ssn(), "ssn")),
+        ("Current address", pii(k.street() + ", " + k.city_line(), "address")), ("Employer", pii(k.f.company(), "organization", "potentially_sensitive")),
+        ("Annual income", f"${num(k, 30000, 400000)}"), ("Loan amount", f"${num(k, 5000, 900000)}"), ("Term", f"{k.r.choice([15, 30])} years"),
+        ("Phone", pii(k.phone(), "phone")), ("Email", pii(k.email(n), "email"))])
+    return f'{STYLE}<div class="pad"><h2>Loan application · Step {k.r.randint(2, 4)} of 5</h2>{rows}</div>', (1000, 640)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -725,7 +772,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet,
          "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense,
          "roster": roster, "directory": directory, "conference": conference, "leaderboard": leaderboard, "members": members,
-         "bankstatement": bankstatement, "emr": emr, "school": school, "insurance": insurance, "dmv": dmv}
+         "bankstatement": bankstatement, "emr": emr, "school": school, "insurance": insurance, "dmv": dmv,
+         "reviews": reviews, "forum": forum, "supportchat": supportchat, "appstore": appstore, "loanapp": loanapp}
 
 
 def build(templates, seeds, out_dir, variants):

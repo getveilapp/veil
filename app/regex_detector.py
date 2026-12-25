@@ -214,8 +214,25 @@ CODES_PAGE = re.compile(r"(?i)\b(?:backup|recovery|two-factor|2fa) codes?\b")
 CODE = re.compile(r"(?<![\w-])(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]{4,5}-[A-Za-z0-9]{4,5}(?![\w-])")
 
 
+# Chat transcripts: "Aaron: Sorry about that". A name that starts two or more lines is a speaker.
+SPEAKER = re.compile(r"^([A-Z][a-z]+(?: [A-Z][a-z]+)?):\s+\S")
+NOT_SPEAKER = {"note", "notes", "re", "fwd", "subject", "from", "to", "cc", "bcc", "date", "time", "status", "total",
+               "error", "warning", "info", "debug", "question", "answer", "tip", "step", "name", "email", "phone",
+               "address", "password", "username", "user", "type", "price", "amount", "description", "title", "summary",
+               "update", "todo", "fixme", "result", "results", "output", "input", "example", "source", "reply", "edit"}
+
+
 def detect(items: list[OCRItem]) -> list[Detection]:
     out: list[Detection] = []
+    starts = [(it, SPEAKER.match(it["text"])) for it in items]
+    counts = {}
+    for it, m in starts:
+        if m:
+            counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+    for it, m in starts:
+        if m and counts[m.group(1)] >= 2 and not any(w.lower() in NOT_SPEAKER for w in m.group(1).split()):
+            out.append(Detection(ocr_id=it["id"], start=0, end=m.end(1), category="name", label=S,
+                                 score=round(0.8 * (0.6 + 0.4 * it["confidence"]), 4), source="regex"))
     if CODES_PAGE.search(" ".join(it["text"] for it in items)):
         for it in items:
             if CODE.search(it["text"]) and not CODE.sub("", it["text"]).strip(" ·•,;"):  # nothing but codes

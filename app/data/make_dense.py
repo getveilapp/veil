@@ -312,9 +312,55 @@ def invoices(k):
             f'<th>Terms</th><th>Amount</th><th>Status</th></tr>{rows}</table></div>'), (1150, 660)
 
 
+def filemanager(k):
+    rows = "".join(f"<tr><td>{k.r.choice(['📄', '📁', '🖼'])} {k.r.choice(['Q', 'FY', 'v'])}{k.r.randint(1, 9)}_{k.f.word()}_{k.r.randint(2020, 2027)}"
+                   f"{k.r.choice(['.pdf', '.xlsx', '.png', '.zip', ''])}</td><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26 {k.time()}</td>"
+                   f"<td>{k.r.randint(1, 999)} {k.r.choice(['KB', 'MB'])}</td><td>{k.r.choice(['PDF Document', 'Folder', 'PNG image', 'ZIP archive'])}</td></tr>"
+                   for _ in range(18))
+    return (f'{STYLE}<div class="pad"><div class="muted small">/Users/{pii(k.f.first_name().lower(), "name")}/Documents/Projects</div>'
+            f'<table><tr><th>Name</th><th>Date Modified</th><th>Size</th><th>Kind</th></tr>{rows}</table></div>'), (1000, 680)
+
+
+def router(k):
+    rows = "".join(f"<tr><td>{pii(k.f.first_name(), 'name')}'s {k.r.choice(['iPhone', 'MacBook', 'iPad', 'Pixel'])}</td>"
+                   f"<td>{pii(f'192.168.1.{k.r.randint(2, 254)}', 'ip_address', 'potentially_sensitive')}</td>"
+                   f"<td>{':'.join(f'{k.r.randint(0, 255):02X}' for _ in range(6))}</td><td>{k.r.choice(['5 GHz', '2.4 GHz', 'Ethernet'])}</td>"
+                   f"<td>-{k.r.randint(30, 80)} dBm</td><td>{k.r.randint(1, 900)} MB</td></tr>" for _ in range(10))
+    return (f'{STYLE}<div class="pad"><h2>Connected devices</h2><div class="muted">Firmware {k.r.randint(1, 9)}.{k.r.randint(0, 9)}.{k.r.randint(10, 99)} · '
+            f'Uptime {k.r.randint(1, 90)}d {k.r.randint(0, 23)}h · WAN {pii(ip(k), "ip_address", "potentially_sensitive")}</div>'
+            f'<div>Wi-Fi password: {pii(k.password(), "password")}</div><table><tr><th>Device</th><th>IP</th><th>MAC</th><th>Band</th>'
+            f'<th>Signal</th><th>Usage</th></tr>{rows}</table></div>'), (1050, 620)
+
+
+def rides(k):
+    rows = "".join(f'<div class="frow"><div style="width:150px">{k.r.choice(["Dec", "Nov"])} {k.r.randint(1, 30)} · {k.time()}</div>'
+                   f'<div style="flex:1">{pii(k.street(), "address")} → {k.r.choice(["Airport Terminal 2", "Union Station", "Downtown Mall"])}</div>'
+                   f'<div>{k.r.randint(1, 30)}.{k.r.randint(0, 9)} mi · {k.r.randint(5, 59)} min</div><div>{k.price()}</div>'
+                   f'<div class="muted">★ {k.r.randint(3, 5)} · {pii(k.f.first_name(), "name")}</div></div>' for _ in range(10))
+    return f'{STYLE}<div class="pad"><h2>Your trips</h2>{rows}</div>', (1100, 640)
+
+
+def jobs(k):
+    rows = "".join(f'<div class="tile" style="margin-bottom:8px"><b>{k.f.job()}</b> · {k.f.company()}<div class="muted small">'
+                   f'{k.f.city()}, {k.f.state_abbr()} · ${k.r.randint(60, 250)}K–${k.r.randint(250, 400)}K · {k.r.randint(1, 30)}d ago · '
+                   f'{k.r.randint(10, 900)} applicants · Req #{k.r.randint(10**5, 10**6)}</div></div>' for _ in range(8))
+    n = k.name()
+    return (f'{STYLE}<div class="row"><div class="main">{rows}</div><div class="side" style="width:280px"><b>{pii(n, "name")}</b>'
+            f'<div class="small">{pii(k.email(n), "email")}</div><div class="small">{pii(k.phone(), "phone")}</div>'
+            f'<div class="small muted">Resume_v{k.r.randint(2, 9)}_2026.pdf</div></div></div>'), (1100, 760)
+
+
+def music(k):
+    rows = "".join(f"<tr><td>{i}</td><td>{k.f.catch_phrase()[:28]}</td><td>{k.f.last_name()} {k.r.choice(['Trio', 'Band', 'Collective', ''])}</td>"
+                   f"<td>{k.r.randint(1, 5)}:{k.r.randint(0, 59):02d}</td><td>{num(k, 1000, 99999999)}</td></tr>" for i in range(1, 17))
+    return (f'{STYLE}<div class="pad"><h2>Liked songs · {pii(k.name(), "name")}</h2><div class="muted">{k.r.randint(100, 2000)} songs, '
+            f'{k.r.randint(5, 90)} hr {k.r.randint(0, 59)} min</div><table><tr><th>#</th><th>Title</th><th>Artist</th><th>Time</th><th>Plays</th></tr>{rows}</table></div>'), (1000, 700)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
-         "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices}
+         "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
+         "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music}
 
 
 def build(templates, seeds, out_dir, variants):

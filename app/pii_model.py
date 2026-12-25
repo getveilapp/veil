@@ -191,6 +191,12 @@ SHAPE = {"email": lambda v: re.search(r"\S@\S+\.\w", v),
          "password": lambda v: not re.search(r"\.\.|…|^[0O]x[0-9a-fA-F]{4}", v)}
 
 
+# An address has a house number before a street name ("88 Oak Street"), a ZIP or UK postcode, or a street
+# word with its number ("Hauptstraße 12"). Not "Union Station 12.3 mi", "494 MB Folder" or "Gate B58".
+ADDRESS_SHAPE = re.compile(r"(?:^|\s)\d+[A-Za-z]?\s+[A-Za-z]{3,}|\b\d{5}(?:-\d{4})?\b|\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b"
+                     r"|(?:straße|strasse|str\.|weg|gasse|platz)\s*\d|\b(?:rue|via|calle|avenida|street|road|avenue)\b", re.I)
+
+
 def _line(text, i):
     return text.count("\n", 0, i)
 
@@ -237,6 +243,9 @@ def detect(items: list[OCRItem]) -> list[Detection]:
             if ent not in CATEGORY:
                 continue
             cat = CATEGORY[ent]
+        v = text[s:e]  # digit-free guesses stay: the model sometimes types a name ("Rachel Villa") as a street
+        if cat[0] == "address" and any(c.isdigit() for c in v) and not ADDRESS_SHAPE.search(v):
+            continue
         found.append((s, e, cat, p))
     name_lines = {_line(text, s) for s, e, cat, p in found if cat[0] == "name"}
     dets = []

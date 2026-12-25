@@ -22,6 +22,11 @@ chess = ["5 2. Bc4 d6 3. Qh5 Nd7 4. b4 b6 5. Qxf7#", "EffectiveMin (314) +9", "9
 assert not found(pii_model, *chess), found(pii_model, *chess)  # move numbers and ratings are not phones
 wallet = ["Sent 64.8957 USDC 0x9b1e80...296f 12 Dec $17", "Received 40.73 ETH Oxfdfd81…c025 3 Dec $233"]
 assert not [f for f in found(pii_model, *wallet) if "$" in f or "fd" in f or "296f" in f], found(pii_model, *wallet)
+trips = ["Dec 4 · 3:12 PM 4417 Rachel Ville Apt. 912 → Union Station 12.3 mi · 25 min $43.10",
+         "Q3_report_2026.pdf 12/3/26 4:10 PM 494 MB Folder"]
+assert [f for f in found(pii_model, *trips) if "Rachel" in f] and not [f for f in found(pii_model, *trips)
+        if "Union" in f or "MB" in f], found(pii_model, *trips)
+assert all(pii_model.ADDRESS_SHAPE.search(a) for a in ["88 Oak Street", "Denver, CO 80203", "Hauptstraße 12", "SW1A 1AA"])
 grades = ["ID Student HW1 HW2 Quiz Mid Lab Grade", "4823911 Judy Miller 55 86 71 92 66 B+ 94%"]
 assert not [f for f in found(pii_model, *grades) if f.strip().isdigit()], found(pii_model, *grades)
 assert pii_model.SHAPE["ssn"]("512-44-9081")

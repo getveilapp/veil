@@ -196,6 +196,8 @@ def _vision(image: np.ndarray) -> list[OCRItem]:
     import Vision
     from Foundation import NSData
     h, w = image.shape[:2]
+    if w < 1600:  # like Tesseract: small text at 1x (a non-Retina screen) is often skipped entirely
+        image = cv2.resize(image, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     png = cv2.imencode(".png", image)[1].tobytes()
     handler = Vision.VNImageRequestHandler.alloc().initWithData_options_(NSData.dataWithBytes_length_(png, len(png)), None)
     req = Vision.VNRecognizeTextRequest.alloc().init()

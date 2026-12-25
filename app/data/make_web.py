@@ -276,7 +276,8 @@ def render(name, body, size, theme, dpr, font, fsize, out_dir):
     png = out_dir / f"{name}.png"
     chrome([*common, f"--screenshot={png}", url])
     Path(fh.name).unlink()
-    W, H = gt["w"], gt["h"]
+    import cv2
+    H, W = cv2.imread(str(png)).shape[:2]  # the screenshot, not innerHeight: headless can report a shorter viewport
     regions = []
     for r in gt["regions"]:  # clip to the visible page; drop values that are mostly cut off at the edge
         x1, y1, x2, y2 = r["box"]

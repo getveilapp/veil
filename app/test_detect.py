@@ -1,4 +1,7 @@
 """Run: python test_detect.py   False-positive and recall checks on real UI text."""
+import sys
+from pathlib import Path
+
 import entropy
 import merge
 import ocr
@@ -38,6 +41,7 @@ assert [f for f in found(pii_model, *trips) if "Rachel" in f] and not [f for f i
 assert all(pii_model.ADDRESS_SHAPE.search(a) for a in ["88 Oak Street", "Denver, CO 80203", "Hauptstraße 12", "SW1A 1AA"])
 grades = ["ID Student HW1 HW2 Quiz Mid Lab Grade", "4823911 Judy Miller 55 86 71 92 66 B+ 94%"]
 assert not [f for f in found(pii_model, *grades) if f.strip().isdigit()], found(pii_model, *grades)
+assert not pii_model.SHAPE["password"]("********") and pii_model.SHAPE["password"]("cs&JHB#47v&Gy")
 assert pii_model.SHAPE["ssn"]("512-44-9081")
 assert pii_model.SHAPE["iban"]("GB82 WEST 1234 5698 7654 32") and pii_model.SHAPE["email"]("a.b@example.com")
 bank = ["Date Description Reference Amount", "POS SMITH LLC 4411 REF 6519240377 -$54.10", "123343", "905619", "2/28"]
@@ -99,4 +103,10 @@ assert t[slice(*merge._whole_token(t, 39, 55))] == "https://example.com/reset?to
 assert not any(ocr.TECH.search(w) for w in ("January", "2025", "Branches", "Hello"))
 assert found(pii_model, "Alex Kumar 9:15 AM") == ["Alex Kumar"]
 assert not found(pii_model, "Last Updated 3:30 PM")
+
+# small text on a 1x dark screen: Vision skipped whole rows until images under 1600 px wide were upscaled
+if sys.platform == "darwin":
+    import cv2
+    rows = [i["text"] for i in ocr._vision(cv2.imread(str(Path(__file__).parent / "data/small_dark_contacts.png")))]
+    assert "Luke Woods" in rows and "+1 800 555 0145" in rows, rows
 print("ok")

@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-from make_web import FONTS, Fake, pii, render
+from make_web import EMOJI, FONTS, Fake, pii, render
 
 DATA = Path(__file__).resolve().parent
 STYLE = """<style>table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -498,13 +498,59 @@ def linkbio(k):
             f'<h2>{pii(n, "name")}</h2><div class="muted">{k.f.job()} · {num(k, 1000, 900000)} followers</div>{rows}</div>'), (700, 760)
 
 
+def contacts(k):
+    rows = []
+    for letter in sorted(k.r.sample("ABCDEFGHJKLMNPRSTW", 5)):
+        rows.append(f'<div class="muted small" style="margin-top:6px">{letter}</div>')
+        for _ in range(3):
+            n = k.name()
+            rows.append(f'<div class="frow small"><div class="av">{k.initials(n)}</div><div style="flex:1">{pii(n, "name")}</div>'
+                        f'<div>{pii(k.phone(), "phone")}</div><div class="muted">{k.r.choice(["mobile", "work", "home"])}</div></div>')
+    return f'{STYLE}<div class="pad">{"".join(rows)}</div>', (800, 760)
+
+
+def sms(k):
+    rows = "".join(f'<div class="frow small"><div class="av">{k.initials(n)}</div><div style="flex:1"><b>{pii(n, "name")}</b><br>'
+                   f'<span class="muted">{msg}</span></div><div class="muted">{k.time()}</div></div>'
+                   for n, msg in [(k.name(), k.r.choice([f"Your code is {pii(k.r.randint(100000, 999999), 'access_code')}", "omw! 5 min", f"lol {k.r.choice(EMOJI)}",
+                                                        f"Table for {k.r.randint(2, 8)} at {k.time()}", "can u call me", f"Order {k.order()} is ready"]))
+                                  for _ in range(9)])
+    return f'{STYLE}<div class="pad"><h2>Messages</h2>{rows}</div>', (760, 720)
+
+
+def videocall(k):
+    tiles = "".join(f'<div class="tile" style="height:120px;display:flex;align-items:flex-end;justify-content:space-between">'
+                    f'<span>{pii(k.name(), "name")}</span><span class="muted small">{k.r.choice(["🎤", "🔇"])}</span></div>' for _ in range(9))
+    return (f'{STYLE}<div class="pad"><div class="muted small">Weekly sync · {k.r.randint(10, 59)}:{k.r.randint(10, 59)} · Meeting ID {k.r.randint(100, 999)} '
+            f'{k.r.randint(100, 999)} {k.r.randint(1000, 9999)} · {k.r.randint(3, 40)} participants</div>'
+            f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">{tiles}</div></div>'), (1000, 520)
+
+
+def weather(k):
+    days = "".join(f'<div class="tile small" style="text-align:center">{d}<div class="big">{k.r.randint(20, 95)}°</div>{k.r.randint(10, 70)}° · '
+                   f'{k.r.randint(0, 100)}%</div>' for d in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+    hours = "".join(f'<td>{h}<br>{k.r.randint(30, 90)}°<br>{k.r.randint(0, 40)} mph</td>' for h in ["6AM", "9AM", "12PM", "3PM", "6PM", "9PM", "12AM"])
+    return (f'{STYLE}<div class="pad"><h2>{k.f.city()} · {k.r.randint(20, 95)}°F</h2><div class="muted">Feels like {k.r.randint(20, 95)}° · '
+            f'Humidity {k.r.randint(10, 99)}% · UV {k.r.randint(0, 11)} · AQI {k.r.randint(5, 180)} · {k.r.randint(28, 31)}.{k.r.randint(10, 99)} inHg</div>'
+            f'<div class="tiles">{days}</div><table><tr>{hours}</tr></table></div>'), (1000, 520)
+
+
+def directions(k):
+    steps = "".join(f'<div class="frow small"><div style="width:40px">{i}</div><div style="flex:1">{k.r.choice(["Turn left onto", "Turn right onto", "Continue on", "Take exit"])} '
+                    f'{k.r.choice([f"I-{k.r.randint(5, 95)} N", f"{k.f.street_name()}", f"US-{k.r.randint(1, 99)}", f"Exit {k.r.randint(1, 99)}{k.r.choice(['A', 'B', ''])}"])}</div>'
+                    f'<div class="muted">{k.r.randint(1, 30)}.{k.r.randint(0, 9)} mi</div></div>' for i in range(1, 11))
+    return (f'{STYLE}<div class="pad"><h2>{k.r.randint(10, 90)} min ({k.r.randint(5, 70)}.{k.r.randint(0, 9)} mi)</h2>'
+            f'<div class="muted">From {pii(k.street(), "address")} to {k.f.city()} Airport · via I-{k.r.randint(5, 95)}</div>{steps}</div>'), (900, 620)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
          "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music,
          "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager,
          "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions,
-         "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio}
+         "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio,
+         "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions}
 
 
 def build(templates, seeds, out_dir, variants):

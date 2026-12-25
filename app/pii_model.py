@@ -188,7 +188,7 @@ SHAPE = {"email": lambda v: re.search(r"\S@\S+\.\w", v),
          "iban": lambda v: re.match(r"[A-Z]{2}\d{2}[A-Z0-9]{11,}$", v.replace(" ", "")),
          "credit_card": lambda v: 13 <= sum(c.isdigit() for c in v) <= 19,
          "ssn": lambda v: sum(c.isdigit() for c in v) == 9,  # not a grade "86" in a gradebook
-         "password": lambda v: not re.search(r"\.\.|…|^[0O]x[0-9a-fA-F]{4}", v)}
+         "password": lambda v: not re.search(r"\.\.|…|^[0O]x[0-9a-fA-F]{4}|^[*•●]+$", v)}  # "********": already hidden
 
 
 # An address has a house number before a street name ("88 Oak Street"), a ZIP or UK postcode, or a street

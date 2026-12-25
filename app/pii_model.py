@@ -265,7 +265,10 @@ def detect(items: list[OCRItem]) -> list[Detection]:
             cat = CATEGORY[ent]
         v = text[s:e]  # digit-free guesses stay: the model sometimes types a name ("Rachel Villa") as a street
         if cat[0] == "address" and any(c.isdigit() for c in v) and not ADDRESS_SHAPE.search(v):
-            continue
+            words = list(re.finditer(r"[A-Z][a-z]+", v))  # "2/18 Sharon Washington" on a kanban card: keep the name
+            if len(words) < 2:
+                continue
+            s, e = s + words[0].start(), s + words[-1].end()
         one_word = len(re.findall(r"[A-Za-z]{3,}", v)) < 2
         if cat[0] == "location" and one_word and "," not in v or \
                 cat[0] == "address" and not any(c.isdigit() for c in v) and one_word:

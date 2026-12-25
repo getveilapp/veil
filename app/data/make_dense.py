@@ -761,6 +761,53 @@ def loanapp(k):
     return f'{STYLE}<div class="pad"><h2>Loan application · Step {k.r.randint(2, 4)} of 5</h2>{rows}</div>', (1000, 640)
 
 
+def wideform(k, title, fields):
+    rows = "".join(f'<div style="display:flex;padding:7px 0;border-bottom:1px solid var(--line)"><div style="width:{k.r.choice([280, 340, 400])}px" class="muted">{a}</div>'
+                   f'<div>{b}</div></div>' for a, b in fields)
+    return f'{STYLE}<div class="pad"><h2>{title}</h2>{rows}</div>', (1150, 640)
+
+
+def taxreturn(k):
+    n = k.name()
+    return wideform(k, "Form 1040 · Review", [("Your first name and middle initial", pii(n.split()[0], "name")), ("Last name", pii(n.split()[-1], "name")),
+        ("Your social security number", pii(k.f.ssn(), "ssn")), ("Home address", pii(k.street(), "address")), ("City, state, ZIP", pii(k.city_line(), "address")),
+        ("Filing status", "Single"), ("Wages (line 1a)", f"{num(k, 30000, 300000)}"), ("Refund (line 35a)", f"{num(k, 100, 9000)}"),
+        ("Routing number", pii(str(k.r.randint(10**8, 10**9 - 1)), "bank_account")), ("Account number", pii(str(k.r.randint(10**9, 10**12)), "bank_account"))])
+
+
+def rental(k):
+    n = k.name()
+    return wideform(k, "Rental application", [("Applicant", pii(n, "name")), ("Date of birth", pii(k.dob(), "date_of_birth")),
+        ("Current employer", pii(k.f.company(), "organization", "potentially_sensitive")), ("Monthly income", f"${num(k, 2000, 30000)}"),
+        ("Previous landlord", pii(k.name(), "name")), ("Landlord phone", pii(k.phone(), "phone")), ("Pets", k.r.choice(["None", "1 cat", "1 dog"])),
+        ("Move-in date", f"{k.r.randint(1, 12)}/1/27"), ("Driver's license", pii(k.r.choice("ABCDEFGHJKLMNP") + str(k.r.randint(10**6, 10**7)), "id_number"))])
+
+
+def onboarding(k):
+    n = k.name()
+    return wideform(k, "New hire · Personal details", [("Legal name", pii(n, "name")), ("Preferred name", pii(n.split()[0], "name")),
+        ("Personal email", pii(k.email(n), "email")), ("Mobile", pii(k.phone(), "phone")), ("Emergency contact", pii(k.name(), "name")),
+        ("Start date", f"{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/27"), ("Department", k.r.choice(["Engineering", "Sales", "Ops"])),
+        ("Manager", pii(k.name(), "name")), ("Laptop", k.r.choice(["MacBook Pro 14", "ThinkPad X1"])), ("Badge #", str(k.r.randint(10**4, 10**5)))])
+
+
+def passport(k):
+    n = k.name()
+    return wideform(k, "Passport renewal · Confirm", [("Surname", pii(n.split()[-1].upper(), "name")), ("Given names", pii(n.split()[0].upper(), "name")),
+        ("Passport number", pii(str(k.r.randint(10**8, 10**9 - 1)), "id_number")), ("Date of birth", pii(k.dob(), "date_of_birth")),
+        ("Place of birth", f"{k.f.city()}, {k.f.state_abbr()}"), ("Sex", k.r.choice(["F", "M", "X"])), ("Mailing address", pii(k.street() + ", " + k.city_line(), "address")),
+        ("Fee", "$130.00"), ("Processing", k.r.choice(["Routine", "Expedited"]))])
+
+
+def shiplabel(k):
+    a, b = k.name(), k.name()
+    return (f'{STYLE}<div class="pad mono" style="max-width:520px;white-space:normal;border:2px solid var(--fg)"><b>PRIORITY MAIL 2-DAY</b><hr>'
+            f'<div class="small">FROM:<br>{pii(a.upper(), "name")}<br>{pii(k.street().upper(), "address")}<br>{pii(k.city_line().upper(), "address")}</div><hr>'
+            f'<div>SHIP TO:<br><b>{pii(b.upper(), "name")}</b><br>{pii(k.street().upper(), "address")}<br>{pii(k.city_line().upper(), "address")}</div><hr>'
+            f'<div class="small">USPS TRACKING # 9405 {k.r.randint(1000, 9999)} {k.r.randint(1000, 9999)} {k.r.randint(1000, 9999)} {k.r.randint(10, 99)}<br>'
+            f'WT {k.r.randint(1, 30)} LB {k.r.randint(0, 15)} OZ · ZONE {k.r.randint(1, 9)} · C{k.r.randint(100, 999)}</div></div>'), (600, 620)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -773,7 +820,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense,
          "roster": roster, "directory": directory, "conference": conference, "leaderboard": leaderboard, "members": members,
          "bankstatement": bankstatement, "emr": emr, "school": school, "insurance": insurance, "dmv": dmv,
-         "reviews": reviews, "forum": forum, "supportchat": supportchat, "appstore": appstore, "loanapp": loanapp}
+         "reviews": reviews, "forum": forum, "supportchat": supportchat, "appstore": appstore, "loanapp": loanapp,
+         "taxreturn": taxreturn, "rental": rental, "onboarding": onboarding, "passport": passport, "shiplabel": shiplabel}
 
 
 def build(templates, seeds, out_dir, variants):

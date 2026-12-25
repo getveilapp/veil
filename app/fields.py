@@ -65,7 +65,7 @@ def _pair(label: OCRItem, items: list[OCRItem]):
         x1, y1, x2, y2 = it["box"]
         same_row = min(ly2, y2) - max(ly1, y1) >= 0.5 * min(lh, y2 - y1)
         below = min(lx2, x2) - max(lx1, x1) > 0 or abs(x1 - lx1) <= lh
-        if same_row and 0 <= x1 - lx2 <= 8 * lh:
+        if same_row and 0 <= x1 - lx2 <= 20 * lh:  # beyond 8 line heights: checked below
             d = x1 - lx2
         elif below and 0 <= y1 - ly2 <= 1.5 * lh:
             d = y1 - ly2
@@ -73,6 +73,11 @@ def _pair(label: OCRItem, items: list[OCRItem]):
             continue
         if dist is None or d < dist:
             best, dist = it, d
+    if best is not None and dist > 8 * lh:  # only same-row matches get this far  # a wide form ("Date of birth" ... 400 px ... value):
+        bx1 = best["box"][0]                                         # only if nothing at all sits between them
+        if any(o is not label and o is not best and min(ly2, o["box"][3]) - max(ly1, o["box"][1]) > 0
+               and o["box"][2] > lx2 and o["box"][0] < bx1 for o in items):
+            return None
     return best
 
 
@@ -106,6 +111,10 @@ if __name__ == "__main__":
     row_l, row_v = item(3, "Full name", [10, 100, 90, 116]), item(4, "Brian Foster", [160, 100, 260, 116])
     head = item(5, "Name", [10, 200, 50, 216]); junk = item(6, "Edit profile", [10, 222, 90, 238])
     inline = item(7, "To: Jon Cole", [10, 300, 120, 316])
+    wide_l, wide_v = item(8, "Date of birth", [10, 400, 110, 416]), item(9, "06/11/1987", [410, 400, 500, 416])  # 18 lh apart
+    gap_l, gap_x, gap_v = item(10, "Phone", [10, 500, 60, 516]), item(11, "Edit", [200, 500, 240, 516]), item(12, "555-0101", [400, 500, 480, 516])
     got = {(d["ocr_id"], d["category"], d["start"], d["end"]) for d in detect([lab, val, far, row_l, row_v, head, junk, inline])}
     assert got == {(1, "card_expiry", 0, 5), (4, "name", 0, 12), (7, "name", 4, 12)}, got
+    got = {(d["ocr_id"], d["category"]) for d in detect([wide_l, wide_v, gap_l, gap_x, gap_v])}
+    assert got == {(9, "date_of_birth")}, got  # far value pairs; not across another box ("Edit")
     print("ok")

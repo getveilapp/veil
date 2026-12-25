@@ -633,6 +633,42 @@ def settingsdense(k):
     return f'{STYLE}<div class="pad" style="max-width:640px"><h2>{pii(k.name(), "name")}</h2>{rows}</div>', (700, 680)
 
 
+def roster(k):
+    rows = "".join(f"<tr><td>#{k.r.randint(0, 99)}</td><td>{pii(k.name(), 'name')}</td><td>{k.r.choice(['G', 'F', 'C', 'PG', 'SF'])}</td>"
+                   f"<td>{k.r.randint(5, 7)}'{k.r.randint(0, 11)}\"</td><td>{k.r.randint(160, 260)} lb</td><td>{k.r.choice(['Fr', 'So', 'Jr', 'Sr'])}</td>"
+                   f"<td>{k.f.city()}, {k.f.state_abbr()}</td></tr>" for _ in range(14))
+    return (f'{STYLE}<div class="pad"><h2>{k.r.choice(["Hawks", "Owls", "Comets"])} Roster 2026–27</h2><table><tr><th>No</th><th>Name</th><th>Pos</th>'
+            f'<th>Ht</th><th>Wt</th><th>Yr</th><th>Hometown</th></tr>{rows}</table></div>'), (1000, 640)
+
+
+def directory(k):
+    rows = "".join(f'<div class="frow small"><div class="av">{k.initials(n)}</div><div style="flex:1"><b>{pii(n, "name")}</b><br><span class="muted">{k.f.job()}</span></div>'
+                   f'<div>{k.r.choice(["Engineering", "Sales", "Design", "Finance", "Legal"])}</div><div>{pii(k.email(n), "email")}</div>'
+                   f'<div class="muted">x{k.r.randint(1000, 9999)}</div></div>' for n in [k.name() for _ in range(9)])
+    return f'{STYLE}<div class="pad"><h2>People · {num(k, 100, 4000)}</h2>{rows}</div>', (1100, 720)
+
+
+def conference(k):
+    rows = "".join(f'<div class="frow small"><div style="width:110px">{k.time()}</div><div style="flex:1"><b>{k.f.catch_phrase()}</b><br>'
+                   f'<span class="muted">{k.r.choice(["Hall A", "Room 204", "Main Stage", "Workshop 3"])} · {k.r.choice(["Keynote", "Talk", "Panel", "Lab"])}</span></div>'
+                   f'<div>{pii(k.f.first_name() + " " + k.f.last_name(), "name")}, {pii(k.f.company(), "organization", "potentially_sensitive")}</div></div>' for _ in range(9))
+    return f'{STYLE}<div class="pad"><h2>Day {k.r.randint(1, 3)} · Schedule</h2>{rows}</div>', (1100, 720)
+
+
+def leaderboard(k):
+    rows = "".join(f"<tr><td>{i}</td><td>{pii(k.name(), 'name')}</td><td>{k.r.choice(['West', 'East', 'Central'])}</td><td>${num(k, 10000, 900000)}</td>"
+                   f"<td>{k.r.randint(1, 90)}</td><td>{k.r.randint(10, 160)}%</td><td>{k.r.choice(['▲', '▼', '–'])}{k.r.randint(0, 5)}</td></tr>" for i in range(1, 15))
+    return (f'{STYLE}<div class="pad"><h2>Q4 Leaderboard</h2><table><tr><th>Rank</th><th>Rep</th><th>Region</th><th>Revenue</th><th>Deals</th>'
+            f'<th>Quota</th><th>Move</th></tr>{rows}</table></div>'), (1000, 640)
+
+
+def members(k):
+    rows = "".join(f'<div class="frow small"><div class="av">{k.initials(n)}</div><div style="flex:1">{pii(n, "name")} <span class="muted">'
+                   f'{k.r.choice(["Admin", "Owner", "", "", "Guest"])}</span></div><div class="muted">{k.r.choice(["Active", "Away", f"{k.r.randint(1, 59)}m"])}</div></div>'
+                   for n in [k.name() for _ in range(14)])
+    return f'{STYLE}<div class="pad" style="max-width:520px"><h2>Members · {k.r.randint(14, 900)}</h2>{rows}</div>', (600, 760)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -642,7 +678,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio,
          "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions,
          "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet,
-         "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense}
+         "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense,
+         "roster": roster, "directory": directory, "conference": conference, "leaderboard": leaderboard, "members": members}
 
 
 def build(templates, seeds, out_dir, variants):

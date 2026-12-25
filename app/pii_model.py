@@ -255,10 +255,12 @@ def detect(items: list[OCRItem]) -> list[Detection]:
         v = text[s:e]  # digit-free guesses stay: the model sometimes types a name ("Rachel Villa") as a street
         if cat[0] == "address" and any(c.isdigit() for c in v) and not ADDRESS_SHAPE.search(v):
             continue
-        if cat[0] == "address" and not any(c.isdigit() for c in v) and len(re.findall(r"[A-Za-z]{3,}", v)) < 2:
-            prev = re.search(r"(?<![^\s])[A-Z][a-z]+ \Z", text[:s])  # "Mckenzie " right before "Garcia"
+        one_word = len(re.findall(r"[A-Za-z]{3,}", v)) < 2
+        if cat[0] == "location" and one_word and "," not in v or \
+                cat[0] == "address" and not any(c.isdigit() for c in v) and one_word:
+            prev = cat[0] == "address" and re.search(r"(?<![^\s])[A-Z][a-z]+ \Z", text[:s])  # "Mckenzie " before "Garcia"
             if not (found and found[-1][2][0] == "name" and not text[found[-1][1]:s].strip()) and not prev:
-                continue  # one UI word: "Drive", "Beds", "Gate D"
+                continue  # one UI word: "Drive", "Beds", "Gate D", a region column "West"
             cat = ("name", S)  # ...but after a first name it is a surname: "Robert" + "Andrews", "Mckenzie" + "Garcia"
             s = prev.start() if prev else s
         found.append((s, e, cat, p))

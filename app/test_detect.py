@@ -22,6 +22,10 @@ chess = ["5 2. Bc4 d6 3. Qh5 Nd7 4. b4 b6 5. Qxf7#", "EffectiveMin (314) +9", "9
 assert not found(pii_model, *chess), found(pii_model, *chess)  # move numbers and ratings are not phones
 wallet = ["Sent 64.8957 USDC 0x9b1e80...296f 12 Dec $17", "Received 40.73 ETH Oxfdfd81…c025 3 Dec $233"]
 assert not [f for f in found(pii_model, *wallet) if "$" in f or "fd" in f or "296f" in f], found(pii_model, *wallet)
+links = ["check this https://youtu.be/cpPc0Rh9tQa", "Portfolio · youtube.com/@rCkZrGXjD", "sho.rt/W9m4kF3 12,044 clicks",
+         "https://news.example.com/r/xtJ5iZ2pGi?u=H5XavmNujUG8"]
+assert not found(pii_model, *links) and not found(entropy, *links), (found(pii_model, *links), found(entropy, *links))
+assert entropy.plain_link("youtu.be/x") and not entropy.plain_link("https://a.com/reset?token=Kx9vT2mLqR8wZ4nB")
 codes = ["Two-factor backup codes", "6310-7361", "2586-6071 2489-8756", "Version 2.4"]
 assert found(regex_detector, *codes) == ["6310-7361", "2586-6071", "2489-8756"], found(regex_detector, *codes)
 assert not found(regex_detector, "Order history", "6310-7361")  # no backup-codes heading: just a number

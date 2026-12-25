@@ -460,12 +460,51 @@ def sessions(k):
     return f'{STYLE}<div class="pad"><h2>Where you are signed in</h2><div class="muted">{pii(k.name(), "name")}</div>{rows}</div>', (1050, 600)
 
 
+def search(k):
+    rows = "".join(f'<div style="margin-bottom:12px"><div class="small muted">https://{d}/{k.f.uri_path()}/{slug(k, k.r.randint(6, 12))}</div>'
+                   f'<div style="color:#4f8cf7">{k.f.catch_phrase()}</div><div class="small">{k.f.sentence(nb_words=16)}</div></div>'
+                   for d in k.r.sample(["medium.com", "dev.to", "stackoverflow.com", "github.com", "reddit.com", "arxiv.org", "nytimes.com", "wikipedia.org"], 7))
+    return f'{STYLE}<div class="pad"><div class="tile">{k.f.word()} {k.f.word()} benchmark</div><div class="muted small">About {num(k, 10**5, 10**8)} results</div>{rows}</div>', (1000, 760)
+
+
+def bookmarks(k):
+    rows = "".join(f"<tr><td>{k.f.catch_phrase()[:30]}</td><td>https://{k.f.domain_name()}/{slug(k, k.r.randint(5, 14))}</td>"
+                   f"<td>{k.r.choice(['Reading', 'Work', 'Recipes', 'Travel'])}</td><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</td></tr>" for _ in range(16))
+    return f'{STYLE}<div class="pad"><h2>Bookmarks</h2><table><tr><th>Title</th><th>URL</th><th>Folder</th><th>Added</th></tr>{rows}</table></div>', (1100, 640)
+
+
+def shortener(k):
+    rows = "".join(f"<tr><td>sho.rt/{slug(k, 7)}</td><td>https://{k.f.domain_name()}/{k.f.uri_path()}?utm_source={k.f.word()}&amp;utm_id={slug(k, 8)}</td>"
+                   f"<td>{num(k, 1, 90000)}</td><td>{k.r.randint(1, 99)}%</td><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}</td></tr>" for _ in range(14))
+    return (f'{STYLE}<div class="pad"><h2>Links · {pii(k.email(), "email")}</h2><table><tr><th>Short</th><th>Destination</th><th>Clicks</th>'
+            f'<th>CTR</th><th>Created</th></tr>{rows}</table></div>'), (1200, 620)
+
+
+def newsletter(k):
+    n = k.name()
+    items = "".join(f'<p><b>{k.f.catch_phrase()}</b><br>{k.f.paragraph(nb_sentences=2)} <span style="color:#4f8cf7">'
+                    f'https://news.example.com/r/{slug(k, 10)}?u={slug(k, 12)}</span></p>' for _ in range(4))
+    return (f'{STYLE}<div class="pad serif"><div class="muted small">To: {pii(k.email(n), "email")}</div><h2>The Weekly Diff #{k.r.randint(10, 300)}</h2>'
+            f'<p>Hi {pii(n.split()[0], "name")},</p>{items}<div class="muted small">Unsubscribe: https://news.example.com/u/{slug(k, 24)}</div></div>'), (900, 760)
+
+
+def linkbio(k):
+    n = k.name()
+    rows = "".join(f'<div class="tile" style="text-align:center;margin:6px 0">{t} · {u}</div>' for t, u in [
+        ("Portfolio", f"{n.split()[0].lower()}{k.r.randint(1, 99)}.dev"), ("YouTube", f"youtube.com/@{slug(k, 9)}"),
+        ("Newsletter", f"substack.com/@{slug(k, 8).lower()}"), ("Shop", f"shop.example.com/c/{slug(k, 10)}"),
+        ("Calendly", f"calendly.com/{slug(k, 6).lower()}/30min"), ("Spotify", f"open.spotify.com/playlist/{slug(k, 22)}")])
+    return (f'{STYLE}<div class="pad" style="max-width:520px;margin:auto;text-align:center"><div class="av big" style="margin:auto">{k.initials(n)}</div>'
+            f'<h2>{pii(n, "name")}</h2><div class="muted">{k.f.job()} · {num(k, 1000, 900000)} followers</div>{rows}</div>'), (700, 760)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
          "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music,
          "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager,
-         "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions}
+         "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions,
+         "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio}
 
 
 def build(templates, seeds, out_dir, variants):

@@ -215,6 +215,10 @@ def _keep(cat, s, e, text, name_lines):
         return False
     if cat[0] == "phone" and max(sum(c.isdigit() for c in run) for run in re.findall(r"[\d()+\-. ]+", span) or [""]) < 7:
         return False  # 7+ digits in one unbroken run; not "+9", "(171)" or chess moves "2. Bc4 d6 3. Qh5"
+    if cat[0] in ("password", "api_key"):
+        from entropy import plain_link
+        if plain_link(re.search(r"\S*\Z", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()):
+            return False
     if cat[0] == "api_key":  # long like a real key, or named as one; not "i-fd100b3aa0d880c77" or "t3.micro"
         word = re.search(r"\S*\Z", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()
         line = text[text.rfind("\n", 0, s) + 1:(text.find("\n", e) + 1 or len(text) + 1) - 1]

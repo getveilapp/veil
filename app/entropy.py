@@ -16,6 +16,16 @@ WORD = re.compile(r"[A-Z]?[a-z]{2,}")  # "handle", "Click": parts of names, not 
 NOT_SECRET = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32}|[0-9a-fA-F]{40}|[0-9a-fA-F]{64}")
 
 
+LINK = re.compile(r"://|^(?:www\.)?[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/", re.I)
+CREDENTIAL = re.compile(r"(?i)[?&#](?:token|access_token|key|api_key|secret|password|pwd|sig|signature|auth|code)=|://[^/\s:@]+:[^/\s@]+@")
+
+
+def plain_link(word: str) -> bool:
+    """A link whose random path is an ID ("youtu.be/cpPc0Rh9tQa"), not a secret. Links carrying a credential
+    ("?token=...", "user:pass@") are not plain; the regexes catch those."""
+    return bool(LINK.search(word)) and not CREDENTIAL.search(word)
+
+
 def shannon_entropy(s: str) -> float:
     counts = Counter(s)
     return -sum(c / len(s) * math.log2(c / len(s)) for c in counts.values())
@@ -46,7 +56,8 @@ def detect(items: list[OCRItem]) -> list[Detection]:
     out: list[Detection] = []
     for it in items:
         for m in TOKEN.finditer(it["text"]):
-            s = looks_random(m.group())
+            word = re.search(r"\S*\Z", it["text"][:m.start()]).group() + it["text"][m.start():].split()[0]
+            s = 0 if plain_link(word) else looks_random(m.group())
             if s > 0:
                 out.append(Detection(
                     ocr_id=it["id"], start=m.start(), end=m.end(), category="high_entropy_secret",

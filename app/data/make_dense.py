@@ -593,6 +593,46 @@ def timesheet(k):
             f'Approver {pii(k.name(), "name")}</div><table><tr><th>Project</th>{"".join(f"<th>{d}</th>" for d in days)}<th>Total</th></tr>{rows}</table></div>'), (1100, 560)
 
 
+def compare(k):
+    specs = ["Price", "Display", "Chip", "Memory", "Storage", "Battery", "Weight", "Camera", "Ports", "Colors", "Warranty", "Rating"]
+    cols = [f"{k.f.word().title()} {k.r.randint(2, 15)} {k.r.choice(['Pro', 'Max', 'Air', 'Lite'])}" for _ in range(3)]
+    rows = "".join(f"<tr><td>{sp}</td>" + "".join(f"<td>{k.r.choice([k.price(), f'{k.r.randint(6, 17)}.{k.r.randint(0, 9)} in', f'{k.r.randint(4, 64)} GB', f'{k.r.randint(8, 30)} hr', f'{k.r.randint(1, 5)}.{k.r.randint(0, 9)} lb', f'{k.r.randint(12, 48)} MP', 'USB-C x2', f'{k.r.randint(1, 3)} yr', f'★ {k.r.randint(3, 4)}.{k.r.randint(0, 9)}'])}</td>" for _ in cols) + "</tr>" for sp in specs)
+    return f'{STYLE}<div class="pad"><h2>Compare</h2><table><tr><th></th>{"".join(f"<th>{c}</th>" for c in cols)}</tr>{rows}</table></div>', (1000, 600)
+
+
+def nutrition(k):
+    rows = "".join(f'<div class="frow small" style="padding:3px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>{a}</b> {k.r.randint(0, 40)}{u}</div><div>{k.r.randint(0, 60)}%</div></div>'
+                   for a, u in [("Total Fat", "g"), ("Saturated Fat", "g"), ("Trans Fat", "g"), ("Cholesterol", "mg"), ("Sodium", "mg"), ("Total Carbohydrate", "g"),
+                                ("Dietary Fiber", "g"), ("Total Sugars", "g"), ("Protein", "g"), ("Vitamin D", "mcg"), ("Calcium", "mg"), ("Iron", "mg"), ("Potassium", "mg")])
+    return (f'{STYLE}<div class="pad" style="max-width:420px"><h2>Nutrition Facts</h2><div>{k.r.randint(2, 12)} servings per container</div><div><b>Serving size</b> '
+            f'1 cup ({k.r.randint(30, 250)}g)</div><div class="big">Calories {k.r.randint(50, 600)}</div>{rows}<div class="muted small">Lot {k.r.randint(10**5, 10**6)} · Best by {k.r.randint(1, 12)}/{k.r.randint(1, 28)}/27</div></div>'), (520, 760)
+
+
+def carlisting(k):
+    facts = "".join(f'<div class="tile small"><div class="muted">{a}</div>{b}</div>' for a, b in [
+        ("Mileage", f"{num(k, 1000, 150000)} mi"), ("Engine", f"{k.r.randint(1, 5)}.{k.r.randint(0, 9)}L V{k.r.choice([4, 6, 8])}"), ("Drive", k.r.choice(["AWD", "FWD", "RWD"])),
+        ("MPG", f"{k.r.randint(15, 40)} city / {k.r.randint(20, 50)} hwy"), ("Exterior", k.r.choice(["Black", "White", "Silver", "Blue"])), ("Interior", "Gray"),
+        ("VIN", "".join(k.r.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(17))), ("Stock #", f"P{k.r.randint(1000, 9999)}")])
+    return (f'{STYLE}<div class="pad"><h2>{k.r.randint(2015, 2026)} {k.r.choice(["Honda Accord", "Ford F-150", "Tesla Model 3", "Subaru Outback"])} · ${num(k, 9000, 70000)}</h2>'
+            f'<div class="grid">{facts}</div><div>Seller: {pii(k.name(), "name")} · {pii(k.phone(), "phone")}</div></div>'), (1000, 560)
+
+
+def seatmap(k):
+    rows = "".join(f'<div class="mono small">{r:>2} ' + " ".join(k.r.choice(["[ ]", "[X]", "[X]"]) for _ in range(3)) + "   " +
+                   " ".join(k.r.choice(["[ ]", "[X]"]) for _ in range(3)) + f'  {k.r.choice(["", "Exit", "$" + str(k.r.randint(20, 90))])}</div>' for r in range(1, 19))
+    return (f'{STYLE}<div class="pad"><h2>Choose seats · {k.r.choice(["UA", "DL"])} {k.r.randint(100, 2999)}</h2><div class="muted">'
+            f'{pii(k.name(), "name")} · Seat {k.r.randint(1, 30)}{k.r.choice("ABCDEF")} · Zone {k.r.randint(1, 6)}</div>{rows}</div>'), (700, 760)
+
+
+def settingsdense(k):
+    rows = "".join(f'<div class="frow small"><div style="flex:1">{a}</div><div class="muted">{b}</div></div>' for a, b in [
+        ("Wi-Fi", f"Home-{k.r.randint(100, 999)}"), ("Bluetooth", "On"), ("Battery", f"{k.r.randint(5, 100)}%"), ("Display", "Auto"), ("Sound", f"{k.r.randint(0, 100)}%"),
+        ("Focus", "Off"), ("Screen Time", f"{k.r.randint(1, 9)}h {k.r.randint(0, 59)}m"), ("General", ""), ("Storage", f"{k.r.randint(10, 990)} GB of 1 TB"),
+        ("Software Update", f"{k.r.randint(14, 26)}.{k.r.randint(0, 6)}"), ("Model", f"Mac{k.r.randint(13, 16)},{k.r.randint(1, 9)}"),
+        ("Serial Number", "".join(k.r.choice("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(10))), ("Apple Account", pii(k.email(), "email"))])
+    return f'{STYLE}<div class="pad" style="max-width:640px"><h2>{pii(k.name(), "name")}</h2>{rows}</div>', (700, 680)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -601,7 +641,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions,
          "search": search, "bookmarks": bookmarks, "shortener": shortener, "newsletter": newsletter, "linkbio": linkbio,
          "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions,
-         "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet}
+         "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet,
+         "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense}
 
 
 def build(templates, seeds, out_dir, variants):

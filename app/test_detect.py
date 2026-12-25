@@ -40,6 +40,8 @@ trips = ["Dec 4 · 3:12 PM 4417 Rachel Ville Apt. 912 → Union Station 12.3 mi 
 assert [f for f in found(pii_model, *trips) if "Rachel" in f] and not [f for f in found(pii_model, *trips)
         if "Union" in f or "MB" in f], found(pii_model, *trips)
 assert all(pii_model.ADDRESS_SHAPE.search(a) for a in ["88 Oak Street", "Denver, CO 80203", "Hauptstraße 12", "SW1A 1AA"])
+specs = ["Mileage 48,210 mi", "Drive AWD", "MPG 28 city / 34 hwy", "Gate D", "Beds 3", "Baths 2.5"]
+assert not [f for f in found(pii_model, *specs) if f.strip() in ("Drive", "MPG", "Gate D", "Beds", "Baths")], found(pii_model, *specs)
 grades = ["ID Student HW1 HW2 Quiz Mid Lab Grade", "4823911 Judy Miller 55 86 71 92 66 B+ 94%"]
 assert not [f for f in found(pii_model, *grades) if f.strip().isdigit()], found(pii_model, *grades)
 assert not pii_model.SHAPE["password"]("********") and pii_model.SHAPE["password"]("cs&JHB#47v&Gy")

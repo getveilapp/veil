@@ -22,6 +22,8 @@ chess = ["5 2. Bc4 d6 3. Qh5 Nd7 4. b4 b6 5. Qxf7#", "EffectiveMin (314) +9", "9
 assert not found(pii_model, *chess), found(pii_model, *chess)  # move numbers and ratings are not phones
 wallet = ["Sent 64.8957 USDC 0x9b1e80...296f 12 Dec $17", "Received 40.73 ETH Oxfdfd81…c025 3 Dec $233"]
 assert not [f for f in found(pii_model, *wallet) if "$" in f or "fd" in f or "296f" in f], found(pii_model, *wallet)
+ec2 = ["i-fd100b3aa0d880c77 t3.micro running us-east-1a 10.4.2.9 41%", "i-486ac5f8477444483 c6g.xlarge stopped us-east-2b"]
+assert not [f for f in found(pii_model, *ec2) if "i-" in f or "micro" in f or "xlarge" in f], found(pii_model, *ec2)
 trips = ["Dec 4 · 3:12 PM 4417 Rachel Ville Apt. 912 → Union Station 12.3 mi · 25 min $43.10",
          "Q3_report_2026.pdf 12/3/26 4:10 PM 494 MB Folder"]
 assert [f for f in found(pii_model, *trips) if "Rachel" in f] and not [f for f in found(pii_model, *trips)

@@ -357,10 +357,62 @@ def music(k):
             f'{k.r.randint(5, 90)} hr {k.r.randint(0, 59)} min</div><table><tr><th>#</th><th>Title</th><th>Artist</th><th>Time</th><th>Plays</th></tr>{rows}</table></div>'), (1000, 700)
 
 
+def history(k):
+    sites = ["github.com/acme/api/pull/", "docs.python.org/3/library/", "news.ycombinator.com/item?id=", "youtube.com/watch?v=",
+             "stackoverflow.com/questions/", "maps.google.com/@37.77,-122.41,", "amazon.com/dp/B0", "reddit.com/r/macapps/comments/"]
+    rows = "".join(f'<div class="frow small"><div class="muted" style="width:80px">{k.time()}</div><div style="flex:1">{k.f.sentence(nb_words=6)[:-1]}</div>'
+                   f'<div class="muted">{k.r.choice(sites)}{"".join(k.r.choice("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(k.r.randint(6, 11)))}</div></div>'
+                   for _ in range(18))
+    return f'{STYLE}<div class="pad"><h2>History · Today</h2>{rows}</div>', (1100, 700)
+
+
+def cloud(k):
+    acct = str(k.r.randint(10**11, 10**12 - 1))
+    rows = "".join(f"<tr><td>i-{''.join(k.r.choice('0123456789abcdef') for _ in range(17))}</td><td>{k.r.choice(['t3.micro', 'm5.large', 'c6g.xlarge'])}</td>"
+                   f"<td>{k.r.choice(['running', 'stopped'])}</td><td>us-east-{k.r.randint(1, 2)}{k.r.choice('abc')}</td>"
+                   f"<td>{pii(ip(k), 'ip_address', 'potentially_sensitive')}</td><td>{k.r.randint(1, 99)}%</td></tr>" for _ in range(10))
+    return (f'{STYLE}<div class="pad"><div class="muted small">Account {acct} · {pii(k.email(), "email")} · arn:aws:iam::{acct}:role/deploy-{k.r.randint(1, 9)}</div>'
+            f'<h2>Instances ({k.r.randint(10, 90)})</h2><table><tr><th>Instance ID</th><th>Type</th><th>State</th><th>AZ</th><th>Private IP</th><th>CPU</th></tr>{rows}</table>'
+            f'<div class="mono small">aws_access_key_id = {pii("AKIA" + "".join(k.r.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567") for _ in range(16)), "aws_access_key")}</div></div>'), (1150, 640)
+
+
+def w2(k):
+    n = k.name()
+    box = lambda lab, val: f'<div class="tile small"><div class="muted">{lab}</div>{val}</div>'
+    cells = [box("a Employee's SSN", pii(k.f.ssn(), "ssn")), box("b EIN", f"{k.r.randint(10, 99)}-{k.r.randint(10**6, 10**7 - 1)}"),
+             box("1 Wages", f"{num(k, 30000, 250000)}.00"), box("2 Federal tax", f"{num(k, 3000, 50000)}.00"),
+             box("3 SS wages", f"{num(k, 30000, 160000)}.00"), box("4 SS tax", f"{num(k, 1000, 9000)}.00"),
+             box("5 Medicare wages", f"{num(k, 30000, 250000)}.00"), box("6 Medicare tax", f"{num(k, 400, 4000)}.00"),
+             box("c Employer", f"{k.f.company()}<br>{k.f.city()}, {k.f.state_abbr()}"),
+             box("e Employee", f"{pii(n, 'name')}<br>{pii(k.street(), 'address')}<br>{pii(k.city_line(), 'address')}"),
+             box("12a Code D", f"{num(k, 1000, 22000)}.00"), box("16 State wages", f"{num(k, 30000, 250000)}.00")]
+    return f'{STYLE}<div class="pad"><h2>Form W-2 Wage and Tax Statement 2026</h2><div class="grid">{"".join(cells)}</div></div>', (1000, 700)
+
+
+def pharmacy(k):
+    n = k.name()
+    rows = "".join(f"<tr><td>Rx {k.r.randint(10**6, 10**7)}</td><td>{k.r.choice(['Lisinopril', 'Metformin', 'Atorvastatin', 'Amoxicillin', 'Sertraline'])} "
+                   f"{k.r.choice([5, 10, 20, 40, 500])} mg</td><td>{k.r.randint(30, 90)} tabs</td><td>{k.r.randint(0, 5)} refills</td>"
+                   f"<td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</td><td>{k.price()}</td></tr>" for _ in range(8))
+    return (f'{STYLE}<div class="pad"><h2>Prescriptions</h2><div class="grid"><div>Patient: {pii(n, "name")}</div><div>DOB {pii(k.dob(), "date_of_birth")}</div>'
+            f'<div>Phone {pii(k.phone(), "phone")}</div><div>Insurance ID {pii("W" + str(k.r.randint(10**8, 10**9)), "id_number")}</div>'
+            f'<div>Prescriber: Dr. {pii(k.f.last_name(), "name")}</div><div>Store #{k.r.randint(1000, 9999)}</div></div>'
+            f'<table><tr><th>Rx</th><th>Drug</th><th>Qty</th><th>Refills</th><th>Filled</th><th>Copay</th></tr>{rows}</table></div>'), (1000, 640)
+
+
+def pwmanager(k):
+    rows = "".join(f'<div class="frow"><div style="width:160px"><b>{site}</b></div><div style="flex:1">{pii(k.email(), "email")}</div>'
+                   f'<div class="mono">{pii(k.password(), "password") if k.r.random() < 0.4 else "••••••••••"}</div>'
+                   f'<div class="muted small">Edited {k.r.randint(1, 30)}d ago · {k.r.choice(["Strong", "Weak", "Reused"])}</div></div>'
+                   for site in k.r.sample(["GitHub", "Netflix", "Chase", "Gmail", "Slack", "Figma", "Notion", "Amazon", "Dropbox", "Steam"], 9))
+    return f'{STYLE}<div class="pad"><h2>Vault · {k.r.randint(50, 400)} items</h2>{rows}</div>', (1100, 600)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
-         "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music}
+         "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music,
+         "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager}
 
 
 def build(templates, seeds, out_dir, variants):

@@ -210,11 +210,16 @@ def _keep(cat, s, e, text, name_lines):
     if cat[0] == "password" and len(span) < 6:
         return False
     if cat[0] == "password":  # judge the whole word: the model may tag only "fdfd81" of "Oxfdfd81…c025"
-        span = re.search(r"\S*$", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()
+        span = re.search(r"\S*\Z", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()
     if cat[0] in SHAPE and not SHAPE[cat[0]](span.strip()):
         return False
     if cat[0] == "phone" and max(sum(c.isdigit() for c in run) for run in re.findall(r"[\d()+\-. ]+", span) or [""]) < 7:
         return False  # 7+ digits in one unbroken run; not "+9", "(171)" or chess moves "2. Bc4 d6 3. Qh5"
+    if cat[0] == "api_key":  # long like a real key, or named as one; not "i-fd100b3aa0d880c77" or "t3.micro"
+        word = re.search(r"\S*\Z", text[:s]).group() + span + re.match(r"\S*", text[e:]).group()
+        line = text[text.rfind("\n", 0, s) + 1:(text.find("\n", e) + 1 or len(text) + 1) - 1]
+        if max(len(w.strip(".,;\"'")) for w in word.split()) < 20 and not re.search(r"(?i)key|token|secret|api|bearer|auth", line):
+            return False
     if cat[0] in ("organization", "location"):
         n = _line(text, s)
         return bool(name_lines & {n - 1, n, n + 1})

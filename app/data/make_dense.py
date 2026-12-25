@@ -669,6 +669,51 @@ def members(k):
     return f'{STYLE}<div class="pad" style="max-width:520px"><h2>Members · {k.r.randint(14, 900)}</h2>{rows}</div>', (600, 760)
 
 
+def bankstatement(k):
+    n = k.name()
+    rows = "".join(f'<div class="frow small mono"><div style="width:70px">{k.r.randint(1, 12):02d}/{k.r.randint(1, 28):02d}</div><div style="flex:1">'
+                   f'{k.r.choice(["CHECKCARD", "ONLINE TRANSFER", "DIRECT DEP", "ZELLE TO", "ATM WITHDRAWAL"])} {k.f.company().upper()[:16]} {k.r.randint(10**5, 10**6)}</div>'
+                   f'<div>{k.r.choice(["-", ""])}{num(k, 1, 4000)}.{k.r.randint(0, 99):02d}</div></div>' for _ in range(16))
+    return (f'{STYLE}<div class="pad"><b>STATEMENT</b> · Period {k.r.randint(1, 12)}/01/26 – {k.r.randint(1, 12)}/28/26<div>{pii(n.upper(), "name")}</div>'
+            f'<div>{pii(k.street().upper(), "address")}</div><div>{pii(k.city_line().upper(), "address")}</div>'
+            f'<div class="mono">Account number {pii(str(k.r.randint(10**9, 10**12)), "bank_account")}</div>{rows}</div>'), (900, 780)
+
+
+def emr(k):
+    n = k.name()
+    notes = k.f.paragraph(nb_sentences=3)
+    return (f'{STYLE}<div class="pad"><h2>Visit note</h2><div class="grid"><div>Patient: {pii(n, "name")}</div><div>Sex: {k.r.choice(["F", "M"])} · Age {k.r.randint(18, 90)}</div>'
+            f'<div>DOB: {pii(k.dob(), "date_of_birth")}</div><div>MRN: {pii(str(k.r.randint(10**6, 10**8)), "id_number")}</div>'
+            f'<div>BP {k.r.randint(100, 160)}/{k.r.randint(60, 100)} · HR {k.r.randint(50, 110)} · T {k.r.randint(97, 101)}.{k.r.randint(0, 9)}°F</div>'
+            f'<div>ICD-10: {k.r.choice("EIJKM")}{k.r.randint(10, 99)}.{k.r.randint(0, 9)}</div><div>Emergency contact: {pii(k.name(), "name")}</div>'
+            f'<div>{pii(k.phone(), "phone")}</div></div><p class="small">{notes}</p></div>'), (1000, 600)
+
+
+def school(k):
+    n = k.name()
+    rows = "".join(f"<tr><td>{c}</td><td>{k.r.choice(['A', 'A-', 'B+', 'B', 'B-', 'C+'])}</td><td>{k.r.randint(70, 100)}%</td><td>{k.r.randint(0, 5)}</td>"
+                   f"<td>Rm {k.r.randint(100, 330)}</td><td>{k.f.last_name()}</td></tr>" for c in ["Algebra II", "Biology", "English 10", "US History", "Spanish II", "PE", "Art"])
+    return (f'{STYLE}<div class="pad"><h2>Report card · {pii(n, "name")}</h2><div class="muted">Student ID {pii(str(k.r.randint(10**5, 10**7)), "id_number")} · '
+            f'Grade {k.r.randint(9, 12)} · Homeroom {k.r.randint(100, 330)}</div><table><tr><th>Course</th><th>Grade</th><th>Avg</th><th>Absent</th><th>Room</th>'
+            f'<th>Teacher</th></tr>{rows}</table><div class="small">Guardian: {pii(k.name(), "name")} · {pii(k.email(), "email")}</div></div>'), (1000, 600)
+
+
+def insurance(k):
+    n = k.name()
+    return (f'{STYLE}<div class="pad"><h2>Member ID card</h2><div class="grid"><div>Member: {pii(n, "name")}</div><div>Member ID: {pii("XYZ" + str(k.r.randint(10**8, 10**9)), "id_number")}</div>'
+            f'<div>Group: {k.r.randint(10**5, 10**6)}</div><div>Plan: PPO {k.r.choice(["Gold", "Silver"])} {k.r.randint(500, 5000)}</div><div>RxBIN {k.r.randint(10**5, 10**6)}</div>'
+            f'<div>RxPCN {k.r.choice(["ADV", "WG"])}{k.r.randint(10, 99)}</div><div>Copay: PCP ${k.r.randint(10, 40)} / Spec ${k.r.randint(30, 80)} / ER ${k.r.randint(100, 500)}</div>'
+            f'<div>Effective {k.r.randint(1, 12)}/01/2026</div></div><div class="muted small">Member services {pii("1-800-555-0133", "phone", "potentially_sensitive")}</div></div>'), (900, 480)
+
+
+def dmv(k):
+    n = k.name()
+    return (f'{STYLE}<div class="pad"><h2>Vehicle registration</h2><div class="grid"><div>Owner: {pii(n, "name")}</div><div>DL #: {pii(k.r.choice("ABCDEFGHJKLMNP") + str(k.r.randint(10**6, 10**7)), "id_number")}</div>'
+            f'<div>Address: {pii(k.street(), "address")}</div><div>{pii(k.city_line(), "address")}</div><div>Plate: {"".join(k.r.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(7))}</div>'
+            f'<div>VIN: {"".join(k.r.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(17))}</div><div>Year {k.r.randint(2010, 2026)} · Class C</div>'
+            f'<div>Fee ${k.r.randint(50, 400)}.00 · Expires {k.r.randint(1, 12)}/{k.r.randint(27, 30)}</div></div></div>'), (1000, 440)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
@@ -679,7 +724,8 @@ ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks":
          "contacts": contacts, "sms": sms, "videocall": videocall, "weather": weather, "directions": directions,
          "thread": thread, "delivery": delivery, "realestate": realestate, "tickets": tickets, "timesheet": timesheet,
          "compare": compare, "nutrition": nutrition, "carlisting": carlisting, "seatmap": seatmap, "settingsdense": settingsdense,
-         "roster": roster, "directory": directory, "conference": conference, "leaderboard": leaderboard, "members": members}
+         "roster": roster, "directory": directory, "conference": conference, "leaderboard": leaderboard, "members": members,
+         "bankstatement": bankstatement, "emr": emr, "school": school, "insurance": insurance, "dmv": dmv}
 
 
 def build(templates, seeds, out_dir, variants):

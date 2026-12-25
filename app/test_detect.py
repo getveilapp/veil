@@ -40,6 +40,9 @@ trips = ["Dec 4 · 3:12 PM 4417 Rachel Ville Apt. 912 → Union Station 12.3 mi 
 assert [f for f in found(pii_model, *trips) if "Rachel" in f] and not [f for f in found(pii_model, *trips)
         if "Union" in f or "MB" in f], found(pii_model, *trips)
 assert all(pii_model.ADDRESS_SHAPE.search(a) for a in ["88 Oak Street", "Denver, CO 80203", "Hauptstraße 12", "SW1A 1AA"])
+caps = ["STATEMENT Period 3/01/26 - 3/28/26", "THOMAS TAYLOR", "4417 RACHEL VILLE APT. 912", "WARNERBURGH, MN 59837"]
+got = found(pii_model, *caps)
+assert "THOMAS TAYLOR" in got and any("WARNERBURGH" in g for g in got), got
 board = ["Rank Rep Region Revenue Deals Quota Move", "1 Todd Wilson Central $412,880 41 121%", "2 Amanda Craig West $90,112 12 88%"]
 assert not [f for f in found(pii_model, *board) if f in ("Central", "West")], found(pii_model, *board)
 specs = ["Mileage 48,210 mi", "Drive AWD", "MPG 28 city / 34 hwy", "Gate D", "Beds 3", "Baths 2.5"]

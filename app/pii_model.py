@@ -234,12 +234,23 @@ def _keep(cat, s, e, text, name_lines):
     return True
 
 
+def _recase(text: str) -> str:
+    """ALL-CAPS lines (bank statements, labels) in Title Case for the model, which learned names from normal
+    text. Same length, so every offset still points at the original."""
+    out = []
+    for line in text.split("\n"):
+        letters = [c for c in line if c.isalpha()]
+        t = line.title()
+        out.append(t if len(letters) >= 4 and all(c.isupper() for c in letters) and len(t) == len(line) else line)
+    return "\n".join(out)
+
+
 def detect(items: list[OCRItem]) -> list[Detection]:
     text, spans = build_document([it for it in items if it["confidence"] >= MIN_OCR_CONF])
     if not text.strip():
         return []
     found = []
-    for s, e, ents, p, group in _join(tag(text), text):
+    for s, e, ents, p, group in _join(tag(_recase(text)), _recase(text)):
         if p < THRESHOLD:
             continue
         if group == "ADDRESS":  # a city or state on its own is a place, not an address

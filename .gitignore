@@ -22,3 +22,6 @@ dist/
 # Benchmark: eyeball renders and your own private test screenshots
 app/data/web/check/
 app/data/mine/
+app/data/rounds/
+app/results/rounds/
+app/results/sealed/

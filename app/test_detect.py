@@ -20,6 +20,8 @@ assert not found(pii_model, *page), found(pii_model, *page)
 assert not found(entropy, *page), found(entropy, *page)
 chess = ["5 2. Bc4 d6 3. Qh5 Nd7 4. b4 b6 5. Qxf7#", "EffectiveMin (314) +9", "9:44", "shazistiredd (171) -229", "9:19"]
 assert not found(pii_model, *chess), found(pii_model, *chess)  # move numbers and ratings are not phones
+bank = ["Date Description Reference Amount", "POS SMITH LLC 4411 REF 6519240377 -$54.10", "123343", "905619", "2/28"]
+assert not [f for f in found(pii_model, *bank) if f.strip().replace("/", "").isdigit()], found(pii_model, *bank)
 assert not found(entropy, "grid-template-Columns-layout")
 assert not found(pii_model, "Name: Maria Gonzalez", conf=0.2)  # OCR junk
 assert not found(pii_model, "Dear Customer,"), found(pii_model, "Dear Customer,")

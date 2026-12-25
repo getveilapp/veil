@@ -135,7 +135,69 @@ def receipt(k):
 
 SEALED = {"spreadsheet": spreadsheet, "dashboard": dashboard, "sports": sports, "code": code,
           "terminal": terminal, "calendar": calendar, "receipt": receipt}
-ROUND = {}  # filled in round by round; never the sealed types
+# ------------------------------------------------------------ round templates (never the sealed types)
+def bank(k):
+    n = k.name()
+    rows = "".join(f"<tr><td>{k.r.randint(1, 12)}/{k.r.randint(1, 28)}</td><td>{k.r.choice(['POS', 'ACH', 'ATM', 'WIRE'])} "
+                   f"{k.f.company().upper()[:18]} {k.r.randint(1000, 9999)}</td><td>REF {k.r.randint(10**9, 10**10 - 1)}</td>"
+                   f"<td>-{k.price()}</td><td>${num(k, 100, 20000)}.{k.r.randint(0, 99):02d}</td></tr>" for _ in range(14))
+    return (f'{STYLE}<div class="pad"><h2>Checking ••{k.r.randint(1000, 9999)}</h2><div class="muted">{pii(n, "name")} · '
+            f'{pii(k.street(), "address")}</div><div class="tiles"><div class="tile">Available<div class="big">${num(k, 100, 50000)}.{k.r.randint(10, 99)}</div></div>'
+            f'<div class="tile">Routing {pii(str(k.r.randint(10**8, 10**9 - 1)), "bank_account")}</div><div class="tile">Account '
+            f'{pii(str(k.r.randint(10**9, 10**12)), "bank_account")}</div></div><table><tr><th>Date</th><th>Description</th>'
+            f'<th>Reference</th><th>Amount</th><th>Balance</th></tr>{rows}</table></div>'), (1100, 720)
+
+
+def feed(k):
+    posts = []
+    for _ in range(6):
+        n = k.name()
+        posts.append(f'<div class="msg"><div class="av">{k.initials(n)}</div><div><b>{pii(n, "name")}</b> <span class="muted">'
+                     f'@{n.split()[0].lower()}{k.r.randint(1, 999)} · {k.r.randint(1, 59)}m</span><div>{k.f.sentence(nb_words=12)}</div>'
+                     f'<div class="muted small">♥ {num(k, 1, 9999)}  ↻ {num(k, 1, 999)}  💬 {k.r.randint(0, 300)}  '
+                     f'{k.r.randint(1, 99)}.{k.r.randint(0, 9)}K views</div></div></div>')
+    trends = "".join(f'<div class="small"><span class="muted">Trending</span><br>#{k.f.word().title()}{k.r.randint(2020, 2027)} · '
+                     f'{num(k, 1000, 99000)} posts</div>' for _ in range(6))
+    return f'{STYLE}<div class="row"><div class="main">{"".join(posts)}</div><div class="side" style="width:260px">{trends}</div></div>', (1000, 800)
+
+
+def admin(k):
+    rows = []
+    for _ in range(16):
+        n = k.name()
+        rows.append(f"<tr><td>usr_{k.r.randint(10**5, 10**6)}</td><td>{pii(n, 'name')}</td><td>{pii(k.email(n), 'email')}</td>"
+                    f"<td>{k.r.choice(['Admin', 'Editor', 'Viewer'])}</td><td>{pii(ip(k), 'ip_address', 'potentially_sensitive')}</td>"
+                    f"<td>{k.r.randint(1, 30)}d ago</td><td>{k.r.choice(['2FA', '—'])}</td><td>v{k.r.randint(1, 9)}.{k.r.randint(0, 20)}.{k.r.randint(0, 9)}</td></tr>")
+    return (f'{STYLE}<div class="pad"><h2>Users ({num(k, 100, 9000)})</h2><table><tr><th>ID</th><th>Name</th><th>Email</th>'
+            f'<th>Role</th><th>Last IP</th><th>Seen</th><th>MFA</th><th>Client</th></tr>{"".join(rows)}</table></div>'), (1150, 700)
+
+
+def flight(k):
+    n = k.name()
+    legs = "".join(f'<div class="frow"><b>{k.r.choice(["UA", "DL", "AA", "BA"])} {k.r.randint(100, 2999)}</b><div>{a} → {b}</div>'
+                   f'<div>{k.time()} – {k.time()}</div><div>Seat {k.r.randint(1, 40)}{k.r.choice("ABCDEF")}</div><div>Gate {k.r.choice("ABC")}{k.r.randint(1, 60)}</div>'
+                   f'<div class="muted">{k.r.randint(1, 13)}h {k.r.randint(0, 59)}m</div></div>'
+                   for a, b in [("SFO", "JFK"), ("JFK", "LHR"), ("LHR", "CDG")])
+    return (f'{STYLE}<div class="pad"><h2>Trip to Paris · Confirmation {"".join(k.r.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(6))}</h2>'
+            f'{legs}<hr><div class="frow"><div class="lab">Passenger</div><div>{pii(n, "name")}</div></div>'
+            f'<div class="frow"><div class="lab">Passport</div><div>{pii(str(k.r.randint(10**8, 10**9 - 1)), "id_number")}</div></div>'
+            f'<div class="frow"><div class="lab">Date of birth</div><div>{pii(k.dob(), "date_of_birth")}</div></div>'
+            f'<div class="frow"><div class="lab">Mobile</div><div>{pii(k.phone(), "phone")}</div></div>'
+            f'<div class="frow"><div class="lab">Ticket</div><div>{k.r.randint(10**12, 10**13 - 1)}</div></div>'
+            f'<div class="frow"><div class="lab">Fare</div><div>{k.price()} · {num(k, 1000, 90000)} miles</div></div></div>'), (1000, 720)
+
+
+def stocks(k):
+    rows = "".join(f"<tr><td>{t}</td><td>{k.r.randint(1, 900)}</td><td>${k.r.randint(10, 900)}.{k.r.randint(0, 99):02d}</td>"
+                   f"<td>{k.r.choice(['+', '-'])}{k.r.randint(0, 9)}.{k.r.randint(0, 99):02d}%</td><td>${num(k, 1000, 900000)}</td>"
+                   f"<td>{k.r.randint(1, 99)}.{k.r.randint(0, 9)}M</td></tr>"
+                   for t in k.r.sample(["AAPL", "MSFT", "NVDA", "AMZN", "TSLA", "META", "GOOG", "JPM", "V", "XOM", "KO", "DIS"], 12))
+    return (f'{STYLE}<div class="pad"><h2>Portfolio · {pii(k.name(), "name")}</h2><div class="muted">Account '
+            f'{pii(f"{k.r.randint(1000, 9999)}-{k.r.randint(1000, 9999)}", "bank_account")} · Individual</div>'
+            f'<table><tr><th>Symbol</th><th>Shares</th><th>Price</th><th>Day</th><th>Value</th><th>Volume</th></tr>{rows}</table></div>'), (1000, 680)
+
+
+ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks}
 
 
 def build(templates, seeds, out_dir, variants):

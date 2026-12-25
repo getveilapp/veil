@@ -227,9 +227,10 @@ def detect(items: list[OCRItem]) -> list[Detection]:
         found.append((s, e, cat, p))
     name_lines = {_line(text, s) for s, e, cat, p in found if cat[0] == "name"}
     dets = []
-    for s, e, cat, p in found:
-        if _keep(cat, s, e, text, name_lines):
-            dets += _to_detections(s, e, *cat, p, spans, source="pii")
+    for s, e, cat, p in found:  # checked per OCR line: a block tagged as one address can end in a bare "123343"
+        for ps, pe in ((max(s, a), min(e, b)) for a, b, _ in spans if max(s, a) < min(e, b)):
+            if _keep(cat, ps, pe, text, name_lines):
+                dets += _to_detections(ps, pe, *cat, p, spans, source="pii")
     return dets
 
 

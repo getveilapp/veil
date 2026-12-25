@@ -408,11 +408,64 @@ def pwmanager(k):
     return f'{STYLE}<div class="pad"><h2>Vault · {k.r.randint(50, 400)} items</h2>{rows}</div>', (1100, 600)
 
 
+def slug(k, n):
+    return "".join(k.r.choice("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(n))
+
+
+def linkchat(k):
+    people = [k.name() for _ in range(3)]
+    links = [f"https://youtu.be/{slug(k, 11)}", f"https://github.com/acme/web/pull/{k.r.randint(100, 9999)}",
+             f"https://docs.google.com/document/d/{slug(k, 30)}/edit", f"https://www.figma.com/file/{slug(k, 22)}/Onboarding-v{k.r.randint(2, 9)}",
+             f"https://bit.ly/{slug(k, 7)}", f"https://zoom.us/j/{k.r.randint(10**9, 10**10)}", f"https://loom.com/share/{slug(k, 32)}"]
+    rows = "".join(f'<div class="msg"><div class="av">{k.initials(people[i % 3])}</div><div><b>{pii(people[i % 3], "name")}</b> '
+                   f'<span class="muted">{k.time()}</span><div>{k.r.choice(["check this", "here you go", "notes:", "recording", "ptal"])} '
+                   f'<span style="color:#4f8cf7">{l}</span></div></div></div>' for i, l in enumerate(links))
+    return f'{STYLE}<div class="pad">{rows}</div>', (1000, 640)
+
+
+def apidocs(k):
+    return (f'{STYLE}<div class="pad"><h2>Authentication</h2><p>Send your key in the Authorization header. Keys look like '
+            f'<code>sk_live_...</code>; test keys start with <code>sk_test_</code>. Rate limit: {k.r.randint(50, 500)} req/min.</p>'
+            f'<div class="mono small">curl https://api.example.com/v1/charges \\<br>  -H "Authorization: Bearer {pii(key(k, "sk_live_", 28), "api_key")}" \\<br>'
+            f'  -d amount={k.r.randint(100, 9999)} -d currency=usd -d customer=cus_{slug(k, 14)}</div>'
+            f'<table><tr><th>Param</th><th>Type</th><th>Example</th></tr>' +
+            "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in [
+                ("id", "string", f"ch_{slug(k, 24)}"), ("amount", "integer", str(k.r.randint(100, 9999))), ("created", "timestamp", str(k.r.randint(1600000000, 1800000000))),
+                ("idempotency_key", "uuid", f"{slug(k, 8).lower()}-{slug(k, 4).lower()}-4{slug(k, 3).lower()}"), ("version", "date", "2026-11-01")]) +
+            '</table></div>'), (1050, 620)
+
+
+def prreview(k):
+    a, b = k.name(), k.name()
+    diff = "<br>".join([f"@@ -{k.r.randint(10, 300)},7 +{k.r.randint(10, 300)},9 @@ def refresh_token(session):",
+                        "-    ttl = 3600", f"+    ttl = int(os.environ.get('TOKEN_TTL', {k.r.randint(600, 7200)}))",
+                        f"+    log.info('refresh sid=%s', session.id[:{k.r.randint(6, 12)}])", f"     return sign(session, alg='HS256', kid='{slug(k, 10)}')"])
+    return (f'{STYLE}<div class="pad"><h2>Use env TTL for tokens #{k.r.randint(100, 9999)}</h2><div class="muted">{pii(a, "name")} wants to merge '
+            f'{k.r.randint(1, 9)} commits into main from feat/ttl-{k.r.randint(10, 99)} · +{k.r.randint(5, 300)} −{k.r.randint(1, 90)}</div>'
+            f'<div class="mono small" style="margin:10px 0">{diff}</div><div class="msg"><div class="av">{k.initials(b)}</div><div><b>{pii(b, "name")}</b> '
+            f'<span class="muted">{k.r.randint(1, 23)}h ago</span><div>Can we cap this at 7200? See commit {"".join(k.r.choice("0123456789abcdef") for _ in range(7))}.</div></div></div></div>'), (1050, 600)
+
+
+def backupcodes(k):
+    codes = "".join(f'<div class="mono">{pii(f"{k.r.randint(1000, 9999)}-{k.r.randint(1000, 9999)}", "access_code")}</div>' for _ in range(10))
+    return (f'{STYLE}<div class="pad"><h2>Two-factor backup codes</h2><div class="muted">For {pii(k.email(), "email")} · generated {k.r.randint(1, 12)}/{k.r.randint(1, 28)}/26</div>'
+            f'<div class="grid">{codes}</div><div class="muted small">Each code works once. Keep them somewhere safe. Version {k.r.randint(1, 9)}.{k.r.randint(0, 9)}</div></div>'), (800, 560)
+
+
+def sessions(k):
+    rows = "".join(f'<div class="frow"><div style="width:200px"><b>{k.r.choice(["Chrome on macOS", "Safari on iPhone", "Firefox on Windows", "App on Android"])}</b></div>'
+                   f'<div style="flex:1">{pii(ip(k), "ip_address", "potentially_sensitive")} · {k.f.city()}, {k.f.country_code()}</div>'
+                   f'<div class="muted">{k.r.choice(["Active now", f"{k.r.randint(1, 59)} min ago", f"{k.r.randint(1, 30)} days ago"])}</div>'
+                   f'<div class="muted small">Session {slug(k, 8)}</div></div>' for _ in range(9))
+    return f'{STYLE}<div class="pad"><h2>Where you are signed in</h2><div class="muted">{pii(k.name(), "name")}</div>{rows}</div>', (1050, 600)
+
+
 ROUND = {"bank": bank, "feed": feed, "admin": admin, "flight": flight, "stocks": stocks,
          "medical": medical, "payroll": payroll, "kanban": kanban, "crypto": crypto, "crm": crm,
          "gradebook": gradebook, "hotel": hotel, "logs": logs, "shipping": shipping, "invoices": invoices,
          "filemanager": filemanager, "router": router, "rides": rides, "jobs": jobs, "music": music,
-         "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager}
+         "history": history, "cloud": cloud, "w2": w2, "pharmacy": pharmacy, "pwmanager": pwmanager,
+         "linkchat": linkchat, "apidocs": apidocs, "prreview": prreview, "backupcodes": backupcodes, "sessions": sessions}
 
 
 def build(templates, seeds, out_dir, variants):

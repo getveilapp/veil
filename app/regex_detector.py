@@ -209,8 +209,19 @@ def find_spans(text: str):
             yield start, end, kind, label, score
 
 
+# A page of 2FA backup codes lists them one per line under a heading, so no line has a cue of its own.
+CODES_PAGE = re.compile(r"(?i)\b(?:backup|recovery|two-factor|2fa) codes?\b")
+CODE = re.compile(r"(?<![\w-])(?=[A-Za-z0-9-]*\d)[A-Za-z0-9]{4,5}-[A-Za-z0-9]{4,5}(?![\w-])")
+
+
 def detect(items: list[OCRItem]) -> list[Detection]:
     out: list[Detection] = []
+    if CODES_PAGE.search(" ".join(it["text"] for it in items)):
+        for it in items:
+            if CODE.search(it["text"]) and not CODE.sub("", it["text"]).strip(" ·•,;"):  # nothing but codes
+                out += [Detection(ocr_id=it["id"], start=m.start(), end=m.end(), category="access_code", label=S,
+                                  score=round(0.85 * (0.6 + 0.4 * it["confidence"]), 4), source="regex")
+                        for m in CODE.finditer(it["text"])]
     for it in items:
         for start, end, category, label, score in find_spans(it["text"]):
             out.append(Detection(

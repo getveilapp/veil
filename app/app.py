@@ -69,12 +69,13 @@ QPushButton:focus { border-color: rgba(255, 255, 255, 0.55); }
 
 
 def over_full_screen(widget):
-    """macOS: open on the Space the user is on, even over a full-screen app, instead of
-    switching them to the desktop (move-to-active-space + full-screen-auxiliary)."""
+    """macOS: show on every Space, even over full-screen apps, so the window stays in view when the
+    user swipes or Cmd-Tabs to another app right after the screenshot (can-join-all-spaces +
+    full-screen-auxiliary; join-all excludes move-to-active-space, so that bit is cleared)."""
     if QApplication.platformName() == "cocoa":  # not in offscreen tests
         import objc
         win = objc.objc_object(c_void_p=int(widget.winId())).window()
-        win.setCollectionBehavior_(win.collectionBehavior() | 1 << 1 | 1 << 8)
+        win.setCollectionBehavior_(win.collectionBehavior() & ~(1 << 1) | 1 << 0 | 1 << 8)
 
 
 # ---------------------------------------------------------------- images

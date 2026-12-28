@@ -13,36 +13,36 @@
     },
     "regex+fields": {
       "precision": 1.0,
-      "recall": 0.394,
-      "f1": 0.565,
-      "fully_redacted_rate": 0.394,
+      "recall": 0.433,
+      "f1": 0.604,
+      "fully_redacted_rate": 0.433,
       "false_positive_rate": 0.0,
       "gt_regions": 282,
-      "findings": 111
+      "findings": 122
     },
     "regex+fields+pii": {
       "precision": 0.996,
-      "recall": 0.957,
-      "f1": 0.977,
-      "fully_redacted_rate": 0.954,
-      "false_positive_rate": 0.004,
+      "recall": 0.968,
+      "f1": 0.982,
+      "fully_redacted_rate": 0.961,
+      "false_positive_rate": 0.002,
       "gt_regions": 282,
-      "findings": 276
+      "findings": 278
     },
     "all": {
       "precision": 0.996,
-      "recall": 0.957,
-      "f1": 0.977,
-      "fully_redacted_rate": 0.954,
-      "false_positive_rate": 0.004,
+      "recall": 0.968,
+      "f1": 0.982,
+      "fully_redacted_rate": 0.961,
+      "false_positive_rate": 0.002,
       "gt_regions": 282,
-      "findings": 276
+      "findings": 278
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.142,
-      "median": 0.132
+      "mean": 0.157,
+      "median": 0.144
     },
     "regex": {
       "mean": 0.0,
@@ -53,7 +53,7 @@
       "median": 0.0
     },
     "pii": {
-      "mean": 0.015,
+      "mean": 0.014,
       "median": 0.012
     },
     "entropy": {
@@ -65,19 +65,19 @@
       "median": 0.001
     },
     "total": {
-      "mean": 0.159,
-      "median": 0.146
+      "mean": 0.172,
+      "median": 0.16
     }
   },
   "recall_by_category": {
     "access_code": "6/6",
-    "address": "53/54",
+    "address": "54/54",
     "bank_account": "6/6",
     "card_expiry": "6/6",
     "credit_card": "6/6",
     "date_of_birth": "6/6",
     "email": "24/24",
-    "name": "127/138",
+    "name": "129/138",
     "organization": "6/6",
     "password": "6/6",
     "phone": "24/24"
@@ -182,13 +182,11 @@
       "image": "chat_s1_dark1x.png",
       "type": "chat",
       "gt": 11,
-      "detected": 8,
-      "fully_redacted": 8,
-      "preds": 9,
-      "tp_preds": 9,
+      "detected": 10,
+      "fully_redacted": 9,
+      "preds": 10,
+      "tp_preds": 10,
       "missed": [
-        "John Nichols",
-        "Mckenzie Garcia",
         "Mckenzie Garcia"
       ],
       "false_positives": []
@@ -516,13 +514,11 @@
       "image": "settings_s0_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "Weaverside, NJ 52554"
-      ],
+      "detected": 6,
+      "fully_redacted": 6,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [],
       "false_positives": []
     },
     {

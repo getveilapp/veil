@@ -9,13 +9,13 @@
 
 | Stage | Mean s/image | Median |
 |---|---|---|
-| ocr | 0.093 | 0.082 |
+| ocr | 0.114 | 0.098 |
 | regex | 0.000 | 0.000 |
 | fields | 0.000 | 0.000 |
-| pii | 0.010 | 0.010 |
+| pii | 0.010 | 0.009 |
 | entropy | 0.000 | 0.000 |
-| merge | 0.002 | 0.002 |
-| total | 0.105 | 0.090 |
+| merge | 0.002 | 0.001 |
+| total | 0.125 | 0.110 |
 
 | Category | Detected |
 |---|---|
@@ -40,7 +40,7 @@ Safe screenshots with any finding: 0/3
 
 | Image | Type | Detected | Fully redacted | Missed | False positives |
 |---|---|---|---|---|---|
-| sahas_01.png | terminal | 4/4 | 4/4 | - | deploy@10.0.4.17; deploy@1o.0.4.17 |
+| sahas_01.png | terminal | 4/4 | 4/4 | - | deploy@10.0.4.17; deploy@10.0.4.17 |
 | sahas_02.png | env_file | 3/3 | 3/3 | - | - |
 | sahas_03.png | chat | 5/5 | 5/5 | - | - |
 | sahas_04.png | email | 6/6 | 6/6 | - | - |

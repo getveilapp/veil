@@ -41,8 +41,8 @@
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.093,
-      "median": 0.082
+      "mean": 0.114,
+      "median": 0.098
     },
     "regex": {
       "mean": 0.0,
@@ -54,7 +54,7 @@
     },
     "pii": {
       "mean": 0.01,
-      "median": 0.01
+      "median": 0.009
     },
     "entropy": {
       "mean": 0.0,
@@ -62,11 +62,11 @@
     },
     "merge": {
       "mean": 0.002,
-      "median": 0.002
+      "median": 0.001
     },
     "total": {
-      "mean": 0.105,
-      "median": 0.09
+      "mean": 0.125,
+      "median": 0.11
     }
   },
   "recall_by_category": {
@@ -100,7 +100,7 @@
       "missed": [],
       "false_positives": [
         "deploy@10.0.4.17",
-        "deploy@1o.0.4.17"
+        "deploy@10.0.4.17"
       ]
     },
     {

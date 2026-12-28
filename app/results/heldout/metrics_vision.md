@@ -9,13 +9,13 @@
 
 | Stage | Mean s/image | Median |
 |---|---|---|
-| ocr | 0.071 | 0.071 |
+| ocr | 0.106 | 0.100 |
 | regex | 0.000 | 0.000 |
 | fields | 0.000 | 0.000 |
 | pii | 0.008 | 0.008 |
 | entropy | 0.000 | 0.000 |
 | merge | 0.001 | 0.001 |
-| total | 0.080 | 0.081 |
+| total | 0.115 | 0.108 |
 
 | Category | Detected |
 |---|---|

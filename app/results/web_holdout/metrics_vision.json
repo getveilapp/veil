@@ -4,45 +4,45 @@
   "summary": {
     "regex": {
       "precision": 1.0,
-      "recall": 0.298,
-      "f1": 0.459,
-      "fully_redacted_rate": 0.298,
+      "recall": 0.303,
+      "f1": 0.465,
+      "fully_redacted_rate": 0.303,
       "false_positive_rate": 0.0,
       "gt_regions": 198,
-      "findings": 59
+      "findings": 60
     },
     "regex+fields": {
       "precision": 1.0,
-      "recall": 0.434,
-      "f1": 0.606,
-      "fully_redacted_rate": 0.434,
+      "recall": 0.495,
+      "f1": 0.662,
+      "fully_redacted_rate": 0.495,
       "false_positive_rate": 0.0,
       "gt_regions": 198,
-      "findings": 86
+      "findings": 98
     },
     "regex+fields+pii": {
-      "precision": 0.979,
-      "recall": 0.985,
-      "f1": 0.982,
-      "fully_redacted_rate": 0.985,
+      "precision": 0.989,
+      "recall": 0.99,
+      "f1": 0.99,
+      "fully_redacted_rate": 0.99,
       "false_positive_rate": 0.0,
       "gt_regions": 198,
-      "findings": 191
+      "findings": 190
     },
     "all": {
-      "precision": 0.979,
-      "recall": 0.985,
-      "f1": 0.982,
-      "fully_redacted_rate": 0.985,
+      "precision": 0.989,
+      "recall": 0.99,
+      "f1": 0.99,
+      "fully_redacted_rate": 0.99,
       "false_positive_rate": 0.0,
       "gt_regions": 198,
-      "findings": 191
+      "findings": 190
     }
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.125,
-      "median": 0.12
+      "mean": 0.15,
+      "median": 0.148
     },
     "regex": {
       "mean": 0.0,
@@ -65,8 +65,8 @@
       "median": 0.001
     },
     "total": {
-      "mean": 0.14,
-      "median": 0.133
+      "mean": 0.164,
+      "median": 0.161
     }
   },
   "recall_by_category": {
@@ -75,7 +75,7 @@
     "bank_account": "2/2",
     "card_expiry": "2/2",
     "credit_card": "2/2",
-    "date_of_birth": "1/2",
+    "date_of_birth": "2/2",
     "email": "24/24",
     "name": "84/86",
     "organization": "10/10",
@@ -91,12 +91,11 @@
       "gt": 0,
       "detected": 0,
       "fully_redacted": 0,
-      "preds": 2,
+      "preds": 1,
       "tp_preds": 0,
       "missed": [],
       "false_positives": [
-        "heart",
-        "Berlin"
+        "heart"
       ]
     },
     {
@@ -105,12 +104,11 @@
       "gt": 0,
       "detected": 0,
       "fully_redacted": 0,
-      "preds": 2,
+      "preds": 1,
       "tp_preds": 0,
       "missed": [],
       "false_positives": [
-        "heart",
-        "Berlin"
+        "heart"
       ]
     },
     {
@@ -326,13 +324,11 @@
       "image": "settings_s3_light2x.png",
       "type": "form",
       "gt": 6,
-      "detected": 5,
-      "fully_redacted": 5,
-      "preds": 5,
-      "tp_preds": 5,
-      "missed": [
-        "11/05/1981"
-      ],
+      "detected": 6,
+      "fully_redacted": 6,
+      "preds": 6,
+      "tp_preds": 6,
+      "missed": [],
       "false_positives": []
     },
     {

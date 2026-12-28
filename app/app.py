@@ -710,8 +710,7 @@ class Toast(QWidget):
         area = screen.availableGeometry()
         self.move(area.center().x() - self.width() // 2, area.bottom() - self.height() - 24)
         self.setAccessibleName(text)
-        self.show()
-        self.raise_()
+        self.show()  # no raise_(): on macOS Qt's raise also activates Veil, which yanks a mid-swipe user back a Space
         self.update()
 
     def step(self):

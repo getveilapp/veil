@@ -2,20 +2,20 @@
 
 | Detectors | Precision | Recall | F1 | Fully redacted | FP rate (lines) |
 |---|---|---|---|---|---|
-| regex | 1.00 | 0.30 | 0.46 | 0.30 | 0.000 |
-| regex+fields | 1.00 | 0.43 | 0.61 | 0.43 | 0.000 |
-| regex+fields+pii | 0.98 | 0.98 | 0.98 | 0.98 | 0.000 |
-| all | 0.98 | 0.98 | 0.98 | 0.98 | 0.000 |
+| regex | 1.00 | 0.30 | 0.47 | 0.30 | 0.000 |
+| regex+fields | 1.00 | 0.49 | 0.66 | 0.49 | 0.000 |
+| regex+fields+pii | 0.99 | 0.99 | 0.99 | 0.99 | 0.000 |
+| all | 0.99 | 0.99 | 0.99 | 0.99 | 0.000 |
 
 | Stage | Mean s/image | Median |
 |---|---|---|
-| ocr | 0.125 | 0.120 |
+| ocr | 0.150 | 0.148 |
 | regex | 0.000 | 0.000 |
 | fields | 0.000 | 0.000 |
 | pii | 0.012 | 0.012 |
 | entropy | 0.000 | 0.000 |
 | merge | 0.002 | 0.001 |
-| total | 0.140 | 0.133 |
+| total | 0.164 | 0.161 |
 
 | Category | Detected |
 |---|---|
@@ -24,7 +24,7 @@
 | bank_account | 2/2 |
 | card_expiry | 2/2 |
 | credit_card | 2/2 |
-| date_of_birth | 1/2 |
+| date_of_birth | 2/2 |
 | email | 24/24 |
 | name | 84/86 |
 | organization | 10/10 |
@@ -36,8 +36,8 @@ Safe screenshots with any finding: 2/2
 
 | Image | Type | Detected | Fully redacted | Missed | False positives |
 |---|---|---|---|---|---|
-| article_s3_dark1x.png | article | 0/0 | 0/0 | - | heart; Berlin |
-| article_s3_light2x.png | article | 0/0 | 0/0 | - | heart; Berlin |
+| article_s3_dark1x.png | article | 0/0 | 0/0 | - | heart |
+| article_s3_light2x.png | article | 0/0 | 0/0 | - | heart |
 | chat_s3_dark1x.png | chat | 11/11 | 11/11 | - | - |
 | chat_s3_light2x.png | chat | 11/11 | 11/11 | - | - |
 | checkout_s3_dark1x.png | form | 7/7 | 7/7 | - | - |
@@ -57,7 +57,7 @@ Safe screenshots with any finding: 2/2
 | profile_s3_dark1x.png | profile | 6/6 | 6/6 | - | - |
 | profile_s3_light2x.png | profile | 6/6 | 6/6 | - | - |
 | settings_s3_dark1x.png | form | 6/6 | 6/6 | - | - |
-| settings_s3_light2x.png | form | 5/6 | 5/6 | 11/05/1981 | - |
+| settings_s3_light2x.png | form | 6/6 | 6/6 | - | - |
 | ticket_s0_dark1x.png | ticket | 7/7 | 7/7 | - | - |
 | ticket_s0_light2x.png | ticket | 6/7 | 6/7 | Victor Martinez | - |
 | ticket_s1_dark1x.png | ticket | 7/7 | 7/7 | - | - |

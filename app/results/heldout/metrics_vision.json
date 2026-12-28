@@ -41,8 +41,8 @@
   },
   "latency_seconds": {
     "ocr": {
-      "mean": 0.071,
-      "median": 0.071
+      "mean": 0.106,
+      "median": 0.1
     },
     "regex": {
       "mean": 0.0,
@@ -65,8 +65,8 @@
       "median": 0.001
     },
     "total": {
-      "mean": 0.08,
-      "median": 0.081
+      "mean": 0.115,
+      "median": 0.108
     }
   },
   "recall_by_category": {

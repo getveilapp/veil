@@ -43,12 +43,13 @@ Veil never sends your pixels anywhere.
 
 ## Download
 
-Get the latest version from **[Releases](https://github.com/kumarshaswat/veil/releases/latest)**:
+| Platform | Where | File | Requires |
+|---|---|---|---|
+| macOS | [Latest release](https://github.com/kumarshaswat/veil/releases/latest) | `Veil-<version>-macos-arm64.dmg` | macOS 15+, Apple silicon |
+| Windows (pre-release) | [Releases](https://github.com/kumarshaswat/veil/releases), tagged `-windows` | `Veil-<version>-windows-x64-setup.exe` | Windows 10 or 11, x64 |
 
-| Platform | File | Requires |
-|---|---|---|
-| macOS | `Veil-<version>-macos-arm64.dmg` | macOS 15+, Apple silicon |
-| Windows | `Veil-<version>-windows-x64-setup.exe` | Windows 10 or 11, x64 |
+The Windows build passes the same automated checks but has had less hands-on testing, so it ships as a
+pre-release for now.
 
 OCR and language models are bundled, so there's nothing else to install.
 
@@ -92,14 +93,16 @@ Full setup notes (macOS permissions, Windows paths, EasyOCR) are in [`app/README
 
 ## Accuracy
 
-| Set | Precision | Recall | F1 | False-positive rate |
-|---|---|---|---|---|
-| Dev (10 synthetic screenshots) | 1.00 | 1.00 | 1.00 | 0.000 |
-| Held-out (6 synthetic screenshots) | 1.00 | 1.00 | 1.00 | 0.000 |
+macOS (Vision OCR), on synthetic screenshots filled with fake data. "Found" means at least half of a value is
+covered; "fully hidden" means at least 90%.
 
-These numbers are from small synthetic sets that the rules were tuned on, so treat them as a smoke test, not a
-real-world score. Building a larger benchmark of real app screenshots is the top item on the roadmap.
-Help is welcome: see [Contributing](CONTRIBUTING.md).
+| Set | Precision | Found (recall) | Fully hidden |
+|---|---|---|---|
+| Held-out chats, email, web pages and forms (30 screenshots, never tuned on) | 0.99 | 0.99 | 0.99 |
+| Sealed dense screens: spreadsheets, dashboards, code, terminals, receipts (100, never tuned on) | 0.92 | 0.99 | 0.98 |
+
+These are synthetic, so they say how well Veil handles layouts like these, not how it does on your screen.
+Real-screenshot results are the next item on the roadmap; details in [app/results/](app/results/).
 
 ## Repository layout
 
@@ -131,6 +134,10 @@ Bug reports, missed detections and new detectors are all welcome. Read [CONTRIBU
 Veil started as ScreenGuard, a university AI + Cybersecurity course project built by Shaz (desktop app and
 pipeline), Huy (OCR and redaction), Mohammad (regex detection and classifier) and Sahas (NER, merging,
 evaluation and the dataset).
+
+Names, addresses and other personal details are found by
+[nym-pii-multilingual-small](https://huggingface.co/Wismut/nym-pii-multilingual-small) (MIT), bundled in the
+app. Other bundled software is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## License
 

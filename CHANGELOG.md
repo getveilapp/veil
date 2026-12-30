@@ -13,6 +13,12 @@
 - Smarter detection: a small on-device transformer replaces spaCy and the line classifier, form labels are paired
   with their values, and macOS uses its built-in Vision OCR. On the new web/chat/form benchmark (held-out
   screenshots) recall rose from 0.70 to 0.98 and fully hidden values from 0.68 to 0.98 at 0.98 precision
+- Fewer false alarms on busy screens: on 100 held-back spreadsheets, dashboards, code, terminals and receipts,
+  precision rose from 0.54 to 0.92 with recall unchanged at 0.99 (model guesses must have the right shape,
+  links aren't passwords, backup-code lists, ALL-CAPS names, chat speakers, small dark text)
+- The popup and the "nothing found" message follow you to other Spaces and full-screen apps, and never pull
+  you back to the Space where you took the screenshot
+- Windows ships as a separate pre-release
 - `--scan` for scripts and CI: JSON output, exit 0 clean / 1 found / 2 error
 - IP addresses are caught when OCR reads a 0 as `O` or `@`
 - Step-by-step setup guide for macOS and Windows

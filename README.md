@@ -94,7 +94,7 @@ found" and nothing else.
 <tr>
 <td width="50%" valign="top">
 <img src="docs/readme/feature-practice.png" alt="Welcome tour: take a screenshot of this card, a fake .env file with an AWS key, a password and an email"><br>
-<b>Practise on a fake card</b><br>
+<b>Practice on a fake card</b><br>
 <sub>The welcome tour has you screenshot a card of fake secrets and walks you through the editor, so the first real catch isn't a surprise.</sub>
 </td>
 <td width="50%" valign="top">

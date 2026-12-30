@@ -12,6 +12,7 @@ Item {
     readonly property int steps: 7
     property int step: 0
     property bool started: false
+    property bool agreed: false  // the last page's "Veil can miss things" agreement
     readonly property string firstShortcut: veil.shortcutLabels.length ? veil.shortcutLabels[0] : (veil.platform === "mac" ? "⇧⌘4" : "Win+Shift+S")
     readonly property bool canContinue: true
 
@@ -31,7 +32,7 @@ Item {
         veil.practiceArmed = (i === 3)
         veil.setTourStep(i)
     }
-    function next() { step === steps - 1 ? veil.finishOnboarding() : go(step + 1) }
+    function next() { step === steps - 1 ? (agreed && veil.finishOnboarding()) : go(step + 1) }
 
     Timer { id: kick; interval: 80; onTriggered: root.started = true }
     Component.onCompleted: kick.start()
@@ -443,7 +444,7 @@ Item {
                 Text {
                     id: doneSub
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                    text: "Veil now runs " + (veil.platform === "mac" ? "in your menu bar" : "in your system tray") + " and checks every screenshot you take with " + root.firstShortcut + ". It can miss things, so always look before you share."
+                    text: "Veil now runs " + (veil.platform === "mac" ? "in your menu bar" : "in your system tray") + " and checks every screenshot you take with " + root.firstShortcut + "."
                     font.family: t.font; font.pixelSize: 15; lineHeight: 1.3; color: t.fg; opacity: 0.78
                 }
             }
@@ -455,9 +456,25 @@ Item {
             }
             Item { width: 1; height: 28 }
             Reveal {
+                on: p6.on; delay: 800; width: 520; height: Math.max(agree.implicitHeight, 24)
+                anchors.horizontalCenter: parent.horizontalCenter
+                Toggle { id: agreeToggle; checked: root.agreed; onToggled: (on) => root.agreed = on }
+                Text {
+                    id: agree
+                    x: agreeToggle.width + 12; width: parent.width - x; wrapMode: Text.WordWrap
+                    anchors.verticalCenter: parent.verticalCenter
+                    textFormat: Text.StyledText; linkColor: t.accentSoft
+                    text: "I understand Veil can miss things, and I’ll check every screenshot before I share it. <a href=\"privacy\">Privacy policy and disclaimer</a>"
+                    font.family: t.font; font.pixelSize: 13; lineHeight: 1.3; color: t.fg; opacity: 0.85
+                    onLinkActivated: veil.openPrivacy()
+                    MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                }
+            }
+            Item { width: 1; height: 20 }
+            Reveal {
                 on: p6.on; delay: 900; width: finish.implicitWidth; height: finish.implicitHeight; fromScale: 0.9
                 anchors.horizontalCenter: parent.horizontalCenter
-                PillButton { id: finish; kind: "hero"; text: "Start using Veil"; hint: "⏎"; onClicked: veil.finishOnboarding() }
+                PillButton { id: finish; kind: "hero"; text: "Start using Veil"; hint: "⏎"; enabled: root.agreed; onClicked: veil.finishOnboarding() }
             }
         }
     }

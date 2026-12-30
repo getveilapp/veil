@@ -25,3 +25,5 @@ app/data/mine/
 app/data/rounds/
 app/results/rounds/
 app/results/sealed/
+app/data/sealed/
+app/data/web/

@@ -24,6 +24,7 @@ QML_DIR = HERE / "ui"
 MAC, WIN = sys.platform == "darwin", sys.platform == "win32"
 SAVE_DIR = Path.home() / "Pictures" / "Veil"
 REPO = "https://github.com/kumarshaswat/veil"
+PRIVACY_URL = "https://getveil.vercel.app/privacy"  # the website's copy of PRIVACY.md
 
 
 # ---------------------------------------------------------------- preferences (UserDefaults on macOS, registry on Windows)
@@ -471,7 +472,7 @@ class Backend(QObject):
 
     @Slot()
     def openPrivacy(self):
-        open_url(REPO + "/blob/main/PRIVACY.md")
+        open_url(PRIVACY_URL)
 
     @Slot()
     def quit(self):

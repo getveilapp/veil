@@ -24,7 +24,7 @@ QML_DIR = HERE / "ui"
 MAC, WIN = sys.platform == "darwin", sys.platform == "win32"
 SAVE_DIR = Path.home() / "Pictures" / "Veil"
 REPO = "https://github.com/getveilapp/veil"
-PRIVACY_URL = "https://getveil.vercel.app/privacy"  # the website's copy of PRIVACY.md
+PRIVACY_URL = "https://getveilapp.vercel.app/privacy"  # the website's copy of PRIVACY.md
 
 
 # ---------------------------------------------------------------- preferences (UserDefaults on macOS, registry on Windows)

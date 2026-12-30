@@ -168,17 +168,18 @@ def refined_span_box(image, item: OCRItem, start: int, end: int, pad: int = 3) -
 
         sx1, sx2 = x_at(start, right=False), x_at(end, right=True)
     else:
-        h = item["box"][3] - item["box"][1]
-        fine = _ink_runs(image, item["box"], gap=max(1, h // 8))
         # Uncertain alignment: widen by ~1.5 characters each side. Over-redacting a
         # little is much better than leaving the first digits of a card readable.
         margin = int(1.5 * (item["box"][2] - item["box"][0]) / max(len(text), 1))
         sx1, sx2 = est[0] - margin, est[2] + margin
-        for a, b in fine:  # expand to cover any glyph cluster we cut through
-            if a < sx1 < b:
-                sx1 = a
-            if a < sx2 < b:
-                sx2 = b
+    # Never end inside a glyph: interpolating by characters falls short before narrow punctuation ("0142."
+    # "4242,"). With the words located, snap to single glyphs (gap 0), so "KEY_ID=" isn't swallowed.
+    h = item["box"][3] - item["box"][1]
+    for a, b in _ink_runs(image, item["box"], gap=0 if runs else max(1, h // 8)):
+        if a < sx1 < b:
+            sx1 = a
+        if a < sx2 < b:
+            sx2 = b
     x1, y1, x2, y2 = item["box"]
     return [max(x1, sx1) - pad, y1 - pad, min(x2, sx2) + pad, y2 + pad]
 

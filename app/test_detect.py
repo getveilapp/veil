@@ -118,6 +118,21 @@ assert found(pii_model, "Alex Kumar 9:15 AM") == ["Alex Kumar"]
 assert not found(pii_model, "Last Updated 3:30 PM")
 
 # small text on a 1x dark screen: Vision skipped whole rows until images under 1600 px wide were upscaled
+# A value followed by narrow punctuation ("0142." "4242,"): the box must still cover the whole last glyph.
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+font = ImageFont.load_default(size=40)
+for line, value in (("call (415) 555-0142.", "555-0142"), ("card 4242 4242 4242 4242, exp 08/29", "4242 4242 4242 4242")):
+    img = Image.new("RGB", (1000, 80), "white")
+    ImageDraw.Draw(img).text((10, 15), line, fill="black", font=font)
+    arr = np.array(img)
+    ink_x = np.where((arr < 128).any(axis=(0, 2)))[0]
+    item = {"text": line, "box": [int(ink_x[0]), 15, int(ink_x[-1]) + 1, 65]}
+    s0 = line.index(value)
+    want = 10 + ImageDraw.Draw(img).textbbox((0, 0), line[:s0 + len(value)], font=font)[2]  # right edge of the last glyph
+    box = merge.refined_span_box(arr, item, s0, s0 + len(value))
+    assert box[2] >= want, (line, box, want)
+
 if sys.platform == "darwin":
     import cv2
     rows = [i["text"] for i in ocr._vision(cv2.imread(str(Path(__file__).parent / "data/small_dark_contacts.png")))]

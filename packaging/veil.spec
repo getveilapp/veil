@@ -57,7 +57,7 @@ if sys.platform == "darwin":
         coll,
         name="Veil.app",
         icon=str(APP / "assets" / "Veil.icns"),
-        bundle_identifier="io.github.kumarshaswat.veil",
+        bundle_identifier="io.github.getveilapp.veil",
         version=__version__,
         info_plist={
             "CFBundleDisplayName": "Veil",

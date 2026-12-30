@@ -94,6 +94,9 @@ def _load(name=MODEL):
               not (d / "labels.json").exists() else json.loads((d / "labels.json").read_text()))
     opts = ort.SessionOptions()
     opts.intra_op_num_threads = 4
+    # Apple silicon's KleidiAI int8 kernels round differently ("White" 0.78 there, 0.96 on x86): use the exact
+    # kernels so Macs, Windows and CI give the same scores. Ignored on x86.
+    opts.add_session_config_entry("mlas.disable_kleidiai", "1")
     session = ort.InferenceSession(str(onnx), opts, providers=["CPUExecutionProvider"])
     tok = Tokenizer.from_file(str(d / "tokenizer.json"))
     if tok.truncation:  # we window long text ourselves
@@ -257,6 +260,8 @@ def detect(items: list[OCRItem]) -> list[Detection]:
             cat = ("address", S) if ents & {"STREET_ADDRESS", "STREET_NAME", "BUILDING_NUMBER", "POSTAL_CODE", "ZIP_CODE"} \
                 else ("location", P)
         elif group == "NAME":
+            if ents == {"SURNAME"} and text[s - 2:s] == ", " and " " not in text[s:e]:
+                continue  # a lone "surname" after a comma is a list item: "Baby Bedroom, White"
             cat = ("name", S)
         else:
             ent = next(iter(ents))
@@ -273,7 +278,8 @@ def detect(items: list[OCRItem]) -> list[Detection]:
         if cat[0] == "location" and one_word and "," not in v or \
                 cat[0] == "address" and not any(c.isdigit() for c in v) and one_word:
             prev = cat[0] == "address" and re.search(r"(?<![^\s])[A-Z][a-z]+ \Z", text[:s])  # "Mckenzie " before "Garcia"
-            if not (found and found[-1][2][0] == "name" and not text[found[-1][1]:s].strip()) and not prev:
+            first = found and found[-1][2][0] == "name" and " " not in text[found[-1][0]:found[-1][1]]  # not "Amanda Craig"
+            if not (first and not text[found[-1][1]:s].strip()) and not prev:
                 continue  # one UI word: "Drive", "Beds", "Gate D", a region column "West"
             cat = ("name", S)  # ...but after a first name it is a surname: "Robert" + "Andrews", "Mckenzie" + "Garcia"
             s = prev.start() if prev else s

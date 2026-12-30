@@ -19,6 +19,7 @@
 - The popup and the "nothing found" message follow you to other Spaces and full-screen apps, and never pull
   you back to the Space where you took the screenshot
 - Windows ships as a separate pre-release
+- Privacy policy and disclaimer (PRIVACY.md), linked from Settings
 - `--scan` for scripts and CI: JSON output, exit 0 clean / 1 found / 2 error
 - IP addresses are caught when OCR reads a 0 as `O` or `@`
 - Step-by-step setup guide for macOS and Windows

@@ -23,6 +23,7 @@ if not (MODEL / "model_int8.onnx").exists():
     raise SystemExit("PII model missing: run python packaging/fetch_models.py first.")
 datas = [(str(APP / "assets"), "assets"), (str(APP / "ui"), "ui"), (str(TESS), "tesseract"),
          (str(APP.parent / "THIRD_PARTY_NOTICES.md"), "."), (str(APP.parent / "LICENSE"), "."),
+         (str(APP.parent / "PRIVACY.md"), "."),
          *[(str(f), "models/nym") for f in MODEL.glob("*") if f.suffix in (".onnx", ".json")]]
 binaries, hiddenimports = [], (["Vision"] if sys.platform == "darwin" else [])  # OCR on macOS
 for pkg in ("onnxruntime",):

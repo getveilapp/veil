@@ -82,8 +82,9 @@ Item {
                     spacing: 10
                     PillButton { small: true; kind: "ghost"; text: "Replay welcome tour"; onClicked: veil.replayTour() }
                     PillButton { small: true; kind: "ghost"; text: "View on GitHub"; onClicked: veil.openRepo() }
+                    PillButton { small: true; kind: "ghost"; text: "Privacy and disclaimer"; onClicked: veil.openPrivacy() }
                 }
-                Text { width: col.width; wrapMode: Text.WordWrap; text: "Open source under the MIT license. Everything runs on this computer: screenshots and their text are never uploaded."; font.family: t.font; font.pixelSize: 12; lineHeight: 1.3; color: t.muted }
+                Text { width: col.width; wrapMode: Text.WordWrap; text: "Open source under the MIT license, provided as is. Everything runs on this computer: screenshots and their text are never uploaded. Veil can miss things, so always check a screenshot before you share it."; font.family: t.font; font.pixelSize: 12; lineHeight: 1.3; color: t.muted }
             }
         }
     }

@@ -139,6 +139,11 @@ Names, addresses and other personal details are found by
 [nym-pii-multilingual-small](https://huggingface.co/Wismut/nym-pii-multilingual-small) (MIT), bundled in the
 app. Other bundled software is listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Privacy
+
+Veil runs entirely on your computer and collects nothing. It can miss things: always check a screenshot
+before you share it. Full policy and disclaimer: [PRIVACY.md](PRIVACY.md).
+
 ## License
 
 [MIT](LICENSE)

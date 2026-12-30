@@ -470,6 +470,10 @@ class Backend(QObject):
         open_url(REPO)
 
     @Slot()
+    def openPrivacy(self):
+        open_url(REPO + "/blob/main/PRIVACY.md")
+
+    @Slot()
     def quit(self):
         QGuiApplication.quit()
 

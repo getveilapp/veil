@@ -146,7 +146,7 @@ A real-screenshot benchmark is next on the roadmap. Details in [`app/results/`](
 - **It listens for your screenshot shortcuts only.** Other keys are ignored and never stored.
 - **Originals are never saved.** Redacted copies are saved only if you turn that on.
 
-Full policy and disclaimer: [PRIVACY.md](PRIVACY.md) (also on the [website](https://getveilapp.vercel.app/privacy)).
+[Full policy and disclaimer](https://getveilapp.vercel.app/privacy)
 
 <details>
 <summary><b>Permissions, and why</b></summary>

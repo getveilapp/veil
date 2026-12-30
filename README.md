@@ -32,7 +32,7 @@ and blacks them out before you paste. Everything runs on your computer.
 
 1. **Install.** On macOS, open the `.dmg` and drag Veil to Applications. On Windows, run the `-setup.exe`.
 2. **Take the welcome tour.** It asks for one permission, learns your screenshot shortcut, and lets you
-   practise on a fake card. About a minute.
+   practice on a fake card. About a minute.
 3. **Take screenshots as usual.** Veil sits in the menu bar or system tray and checks each one.
 
 > [!NOTE]

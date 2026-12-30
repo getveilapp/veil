@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="58" viewBox="0 0 250 58" role="img" aria-label="Windows pre-release">
+  <rect width="250" height="58" rx="14" fill="#30313d"/>
+  <rect x=".5" y=".5" width="249" height="57" rx="13.5" fill="none" stroke="#ffffff" stroke-opacity=".14"/>
+  <g fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(20 17)">
+    <path d="M12 3v13M6.5 10.5 12 16l5.5-5.5M4 21h16"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="56" y="26" font-size="16" font-weight="600">Windows pre-release</text>
+    <text x="56" y="44" font-size="12" fill-opacity=".72">x64 · Windows 10 and 11</text>
+  </g>
+</svg>

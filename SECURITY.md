@@ -5,7 +5,7 @@ Veil is a privacy tool, so security reports are taken seriously.
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Use GitHub's
-[private vulnerability reporting](https://github.com/kumarshaswat/veil/security/advisories/new) instead.
+[private vulnerability reporting](https://github.com/getveilapp/veil/security/advisories/new) instead.
 You'll get a reply within a few days.
 
 In scope, for example:

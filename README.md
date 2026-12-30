@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kumarshaswat/veil/actions/workflows/ci.yml"><img src="https://github.com/kumarshaswat/veil/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/kumarshaswat/veil/releases/latest"><img src="https://img.shields.io/github/v/release/kumarshaswat/veil?include_prereleases" alt="Latest release"></a>
+  <a href="https://github.com/getveilapp/veil/actions/workflows/ci.yml"><img src="https://github.com/getveilapp/veil/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/getveilapp/veil/releases/latest"><img src="https://img.shields.io/github/v/release/getveilapp/veil?include_prereleases" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-lightgrey.svg" alt="macOS and Windows">
   <img src="https://img.shields.io/badge/python-3.12-blue.svg" alt="Python 3.12">
@@ -45,8 +45,8 @@ Veil never sends your pixels anywhere.
 
 | Platform | Where | File | Requires |
 |---|---|---|---|
-| macOS | [Latest release](https://github.com/kumarshaswat/veil/releases/latest) | `Veil-<version>-macos-arm64.dmg` | macOS 15+, Apple silicon |
-| Windows (pre-release) | [Releases](https://github.com/kumarshaswat/veil/releases), tagged `-windows` | `Veil-<version>-windows-x64-setup.exe` | Windows 10 or 11, x64 |
+| macOS | [Latest release](https://github.com/getveilapp/veil/releases/latest) | `Veil-<version>-macos-arm64.dmg` | macOS 15+, Apple silicon |
+| Windows (pre-release) | [Releases](https://github.com/getveilapp/veil/releases), tagged `-windows` | `Veil-<version>-windows-x64-setup.exe` | Windows 10 or 11, x64 |
 
 The Windows build passes the same automated checks but has had less hands-on testing, so it ships as a
 pre-release for now.
@@ -66,7 +66,7 @@ Requires Python 3.12 and [Tesseract](https://github.com/tesseract-ocr/tesseract)
 
 ```bash
 # macOS: brew install tesseract   ·   Windows: https://github.com/UB-Mannheim/tesseract/wiki
-git clone https://github.com/kumarshaswat/veil.git
+git clone https://github.com/getveilapp/veil.git
 cd veil/app
 python3.12 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt

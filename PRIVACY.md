@@ -58,5 +58,5 @@ information you shared.
 ## Changes and contact
 
 Changes to this policy are published in this file, and its history is in the repository. Questions or
-concerns: open an issue at https://github.com/kumarshaswat/veil, or for security problems follow
+concerns: open an issue at https://github.com/getveilapp/veil, or for security problems follow
 [SECURITY.md](SECURITY.md).

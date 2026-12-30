@@ -23,7 +23,7 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 QML_DIR = HERE / "ui"
 MAC, WIN = sys.platform == "darwin", sys.platform == "win32"
 SAVE_DIR = Path.home() / "Pictures" / "Veil"
-REPO = "https://github.com/kumarshaswat/veil"
+REPO = "https://github.com/getveilapp/veil"
 PRIVACY_URL = "https://getveil.vercel.app/privacy"  # the website's copy of PRIVACY.md
 
 

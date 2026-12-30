@@ -66,6 +66,6 @@ if sys.platform == "darwin":
             "LSUIElement": True,  # menu bar app: no Dock icon
             "LSMinimumSystemVersion": "15.0",
             "NSHighResolutionCapable": True,
-            "NSHumanReadableCopyright": "MIT License. github.com/kumarshaswat/veil",
+            "NSHumanReadableCopyright": "MIT License. github.com/getveilapp/veil",
         },
     )

@@ -4,7 +4,7 @@ name: Release
 # a GitHub Release. "Run workflow" on the Actions tab builds the same files without publishing.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "!v*-windows"]  # vX.Y.Z-windows is made by the vX.Y.Z run
   workflow_dispatch:
 
 permissions:
@@ -114,14 +114,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          publish() {  # tag, then gh release create flags and files; a rebuilt tag replaces the files and notes
+            local tag=$1; shift
+            gh release create "$tag" "$@" --notes-file notes.md && return
+            gh release upload "$tag" --clobber $(printf '%s\n' "$@" | grep '^out/')
+            gh release edit "$tag" --notes-file notes.md
+          }
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then  # v0.3.0-rc1: everything as one pre-release
-            gh release create "$GITHUB_REF_NAME" out/* --title "Veil ${GITHUB_REF_NAME#v}" --notes-file notes.md --prerelease
+            publish "$GITHUB_REF_NAME" out/* --title "Veil ${GITHUB_REF_NAME#v}" --prerelease
             exit
           fi
           # v0.3.0: macOS is the release; Windows gets its own pre-release (less hands-on testing so far)
           cd out && sha256sum *.dmg > SHA256SUMS.txt && cd ..
-          gh release create "$GITHUB_REF_NAME" out/*.dmg out/SHA256SUMS.txt --title "Veil ${GITHUB_REF_NAME#v}" \
-            --notes-file notes.md --latest
+          publish "$GITHUB_REF_NAME" out/*.dmg out/SHA256SUMS.txt --title "Veil ${GITHUB_REF_NAME#v}" --latest
           cd out && sha256sum *.exe > SHA256SUMS.txt && cd ..
-          gh release create "$GITHUB_REF_NAME-windows" out/*.exe out/SHA256SUMS.txt --target "$GITHUB_SHA" \
-            --title "Veil ${GITHUB_REF_NAME#v} for Windows (pre-release)" --notes-file notes.md --prerelease
+          publish "$GITHUB_REF_NAME-windows" out/*.exe out/SHA256SUMS.txt --target "$GITHUB_SHA" \
+            --title "Veil ${GITHUB_REF_NAME#v} for Windows (pre-release)" --prerelease

@@ -1,10 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 - Tells you when a new version is out: once a day Veil asks GitHub for the latest release (nothing about you is sent; turn it off in Settings)
 - Same detection scores on Apple silicon, Windows and Linux
-
-## 0.3.0
 - Open-sourced as Veil (formerly ScreenGuard), MIT license
 - Downloadable apps: macOS .dmg (Apple silicon) and Windows installer, OCR and models bundled
 - New Veil look: brand colors, Geist font, logo tray icon

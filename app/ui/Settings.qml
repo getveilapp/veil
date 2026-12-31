@@ -76,7 +76,7 @@ Item {
                 }
                 Option {
                     label: "Check for updates"
-                    detail: "Once a day, Veil asks GitHub for the newest version. Nothing about you or your screenshots is sent."
+                    detail: "Asks GitHub once a day. Nothing about you is sent."
                     Toggle { checked: veil.checkUpdates; onToggled: (on) => veil.setCheckUpdates(on) }
                 }
             }

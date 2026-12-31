@@ -19,7 +19,7 @@ msgs = []
 qInstallMessageHandler(lambda mode, ctx, msg: msgs.append(msg))
 qt = QApplication([])
 g = app.Guard()
-for name in ("Onboarding", "Settings", "Popover"):
+for name in ("Onboarding", "Settings", "Popover", "Update"):
     assert g.ui._view(name).rootObject() is not None, name
 qt.processEvents()
 

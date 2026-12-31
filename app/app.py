@@ -905,7 +905,7 @@ class Guard(QWidget):
         self.analyzer.start()
         self.shot.connect(self.arm)
         self.hotkeys = self.tray = self.ui = None
-        self.update = self.message_url = None  # (version, page) of a newer release; what clicking a notice opens
+        self.update = None  # (version, page) of a newer release
         if tray:
             self.ui = UI(self, self.prefs)
             self.make_tray()
@@ -950,7 +950,7 @@ class Guard(QWidget):
         self.menu.addAction(QAction("Quit Veil", self, triggered=QApplication.quit))
         self.tray = QSystemTrayIcon(self.tray_icon(), self)
         self.tray.setToolTip("Veil")
-        self.tray.messageClicked.connect(self.message_clicked)
+        self.tray.messageClicked.connect(lambda: self.active() or self.ui.show_onboarding())
         self.tray.activated.connect(self.tray_clicked)  # no setContextMenu: on macOS it would take every click
         self.tray.show()
 
@@ -1023,13 +1023,6 @@ class Guard(QWidget):
                 self.warn("macOS saves screenshots to files, which Veil can't see. Press Cmd+Shift+5 → "
                           "Options → Clipboard, or hold Control when you take one.")
 
-    def message_clicked(self):
-        if self.message_url:
-            from ui import open_url
-            open_url(self.message_url)
-        else:
-            self.active() or self.ui.show_onboarding()
-
     def update_found(self, version, url):
         if self.update is None:  # a menu item right under "Veil x.y.z"
             from ui import open_url
@@ -1038,15 +1031,12 @@ class Guard(QWidget):
         self.update = (version, url)
         self.update_action.setText(f"Download Veil {version}…")
         self.ui.backend.updateChanged.emit()
-        if self.prefs.get("updateNotified", "") != version:  # one notification per version
-            self.prefs.set("updateNotified", version)
-            self.message_url = url
-            self.tray.showMessage(f"Veil {version} is available", "Click to download it.",
-                                  QSystemTrayIcon.MessageIcon.Information, 10000)
+        if (self.prefs.get("hasCompletedOnboarding", False) and self.prefs.get("updateDismissed", "") != version
+                and time.time() - self.prefs.get("updateLater", 0) > 20 * 3600):  # "Later" waits a day
+            self.ui.show_update(self.tray.geometry())
 
     def warn(self, text):
         print(f"[Veil] {text}")
-        self.message_url = None
         if self.tray:
             self.tray.showMessage("Veil", text, QSystemTrayIcon.MessageIcon.Warning, 8000)
 
@@ -1056,7 +1046,6 @@ class Guard(QWidget):
             return True
         if self.ui.backend.tour_step < 3 and not self.nudged:
             self.nudged = True
-            self.message_url = None
             self.tray.showMessage("Veil", "Finish the welcome tour to turn Veil on. Click here to open it.",
                                   QSystemTrayIcon.MessageIcon.Information, 8000)
         return self.ui.backend.tour_step >= 3

@@ -512,6 +512,21 @@ class Backend(QObject):
         if self.guard.update:
             open_url(self.guard.update[1])
 
+    @Slot()
+    def updateDownload(self):
+        self.openUpdate()
+        self.updateLater()  # still on the old version tomorrow? ask again
+
+    @Slot()
+    def updateLater(self):
+        self.prefs.set("updateLater", int(time.time()))
+        self.guard.ui.close("Update")
+
+    @Slot()
+    def updateClose(self):  # not again for this version; the menu item and popover link stay
+        self.prefs.set("updateDismissed", self.updateVersion)
+        self.guard.ui.close("Update")
+
     # ---- what to hide
     kindGroups = Property("QVariantList", lambda self: kinds.as_qml(), constant=True)
     kindsOff = Property("QVariantList", lambda self: self.prefs.kinds_off(), notify=kindsChanged)
@@ -544,7 +559,7 @@ class Backend(QObject):
 
 # ---------------------------------------------------------------- windows
 class UI:
-    SIZES = {"Onboarding": (920, 640), "Settings": (560, 640), "Popover": (320, 470)}
+    SIZES = {"Onboarding": (920, 640), "Settings": (560, 640), "Popover": (320, 470), "Update": (340, 120)}
 
     def __init__(self, guard, prefs: Prefs):
         QQuickWindow.setDefaultAlphaBuffer(True)
@@ -558,7 +573,7 @@ class UI:
         if name in self.views:
             return self.views[name]
         view = QQuickView()
-        popover = name == "Popover"
+        popover = name in ("Popover", "Update")  # frameless panels under the menu bar icon
         if popover:
             view.setFlags(Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
         else:
@@ -579,10 +594,10 @@ class UI:
         view.setSource(QUrl.fromLocalFile(str(QML_DIR / f"{name}.qml")))
         if view.status() == QQuickView.Status.Error:
             raise RuntimeError("; ".join(e.toString() for e in view.errors()))
-        if popover:
+        if name == "Popover":
             if not self.backend.autoplay:  # renders keep it open for the screenshot
                 view.activeChanged.connect(lambda: view.isVisible() and not view.isActive() and view.hide())
-        else:
+        elif not popover:
             view.visibleChanged.connect(lambda shown: self._window_closed(name) if not shown else None)
         self.views[name] = view
         return view
@@ -597,7 +612,7 @@ class UI:
         try:
             if name == "Onboarding":
                 self.views[name].rootObject().reset()
-            still_open = any(v.isVisible() for n, v in self.views.items() if n != "Popover")
+            still_open = any(v.isVisible() for n, v in self.views.items() if n not in ("Popover", "Update"))
         except RuntimeError:  # windows already destroyed: the app is quitting
             return
         if not still_open:
@@ -641,21 +656,28 @@ class UI:
         if "Popover" in self.views:
             self.views["Popover"].hide()
 
+    def show_update(self, anchor):
+        """Stays until the user picks Download now, Later or close (Backend.update*)."""
+        self.hide_popover()
+        view = self._view("Update")
+        self._place(view, anchor)
+        if MAC:
+            from AppKit import NSApp
+            NSApp.activateIgnoringOtherApps_(True)
+            import objc  # on whichever Space the user is on, even over a full-screen app
+            win = objc.objc_object(c_void_p=int(view.winId())).window()
+            win.setCollectionBehavior_(win.collectionBehavior() & ~(1 << 1) | 1 << 0 | 1 << 8)
+        view.show()
+        view.raise_()
+        view.requestActivate()
+
     def toggle_popover(self, anchor):
         """anchor: the tray icon's rect (QRect) in screen coordinates; may be empty on some systems."""
         view = self._view("Popover")
         if view.isVisible():
             return view.hide()
-        screen = QGuiApplication.screenAt(anchor.center()) if anchor.isValid() else None
-        area = (screen or QGuiApplication.primaryScreen()).availableGeometry()
-        x = anchor.center().x() - view.width() // 2 if anchor.isValid() else area.right() - view.width() - 12
-        if anchor.isValid() and anchor.center().y() > area.center().y():  # taskbar at the bottom (Windows)
-            y = anchor.top() - view.height() - 8
-        else:
-            y = (anchor.bottom() if anchor.isValid() else area.top()) + 6
-        x = max(area.left() + 8, min(x, area.right() - view.width() - 8))
-        y = max(area.top() + 4, min(y, area.bottom() - view.height() - 4))
-        view.setPosition(x, y)
+        self.close("Update")
+        x, y = self._place(view, anchor)
         self.backend.refresh()
         if MAC:
             from AppKit import NSApp
@@ -666,3 +688,18 @@ class UI:
         self.backend.popoverOpened.emit()
         if self.backend.autoplay:
             print(f"[ui] Popover window at {x},{y},{view.width()},{view.height()}", flush=True)
+
+    @staticmethod
+    def _place(view, anchor):
+        """Just under (or above, for a bottom taskbar) the tray icon, kept on screen."""
+        screen = QGuiApplication.screenAt(anchor.center()) if anchor.isValid() else None
+        area = (screen or QGuiApplication.primaryScreen()).availableGeometry()
+        x = anchor.center().x() - view.width() // 2 if anchor.isValid() else area.right() - view.width() - 12
+        if anchor.isValid() and anchor.center().y() > area.center().y():  # taskbar at the bottom (Windows)
+            y = anchor.top() - view.height() - 8
+        else:
+            y = (anchor.bottom() if anchor.isValid() else area.top()) + 6
+        x = max(area.left() + 8, min(x, area.right() - view.width() - 8))
+        y = max(area.top() + 4, min(y, area.bottom() - view.height() - 4))
+        view.setPosition(x, y)
+        return x, y

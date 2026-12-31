@@ -33,8 +33,8 @@ Nothing is written anywhere else. Opening a link from the app (like "View on Git
 Veil makes one kind of network connection: once a day it asks GitHub (api.github.com) for the list of Veil
 releases, to tell you when a new version is out. The request contains no screenshots, text, findings,
 settings or identifiers. Like any web request, it shows GitHub your IP address; GitHub's own privacy policy
-covers that. Veil never downloads or installs anything itself: clicking the notice opens the release page in
-your browser. Turn it off in Settings → "Check for updates".
+covers that. Veil never downloads or installs anything itself: "Download now" opens the release page in your
+browser. Turn it off in Settings → "Check for updates".
 
 ## What Veil shares
 

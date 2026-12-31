@@ -26,8 +26,15 @@ Veil listens for your screenshot shortcuts only. Other keys are ignored and neve
   Originals are never saved.
 - **The clipboard:** when you click Done, the redacted image replaces the original on your clipboard.
 
-Nothing is written anywhere else, and Veil makes no network connections. Opening a link from the app (like
-"View on GitHub") opens it in your browser.
+Nothing is written anywhere else. Opening a link from the app (like "View on GitHub") opens it in your browser.
+
+## The update check
+
+Veil makes one kind of network connection: once a day it asks GitHub (api.github.com) for the list of Veil
+releases, to tell you when a new version is out. The request contains no screenshots, text, findings,
+settings or identifiers. Like any web request, it shows GitHub your IP address; GitHub's own privacy policy
+covers that. Veil never downloads or installs anything itself: clicking the notice opens the release page in
+your browser. Turn it off in Settings → "Check for updates".
 
 ## What Veil shares
 

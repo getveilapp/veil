@@ -247,6 +247,7 @@ class Backend(QObject):
     generalChanged = Signal()
     kindsChanged = Signal()
     popoverOpened = Signal()
+    updateChanged = Signal()
     recorded = Signal(str)  # label of a newly recorded shortcut
     tapKey = Signal("QVariantList", int)  # from the system-wide listener (any thread) while recording
 
@@ -496,6 +497,20 @@ class Backend(QObject):
     def setSaveCopies(self, on):
         self.prefs.set("saveCopies", on)
         self.generalChanged.emit()
+
+    checkUpdates = Property(bool, lambda self: self.prefs.get("checkUpdates", True), notify=generalChanged)
+
+    @Slot(bool)
+    def setCheckUpdates(self, on):
+        self.prefs.set("checkUpdates", on)
+        self.generalChanged.emit()
+
+    updateVersion = Property(str, lambda self: (self.guard.update or ("", ""))[0], notify=updateChanged)
+
+    @Slot()
+    def openUpdate(self):
+        if self.guard.update:
+            open_url(self.guard.update[1])
 
     # ---- what to hide
     kindGroups = Property("QVariantList", lambda self: kinds.as_qml(), constant=True)

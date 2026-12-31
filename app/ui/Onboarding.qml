@@ -444,7 +444,7 @@ Item {
                 Text {
                     id: doneSub
                     width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
-                    text: "Veil now runs " + (veil.platform === "mac" ? "in your menu bar" : "in your system tray") + " and checks every screenshot you take with " + root.firstShortcut + "."
+                    text: "Veil now runs " + (veil.platform === "mac" ? "in your menu bar" : "in your system tray") + " and checks every screenshot you take with " + root.firstShortcut + ". Once a day it also asks GitHub whether there’s a new version (you can turn that off in Settings)."
                     font.family: t.font; font.pixelSize: 15; lineHeight: 1.3; color: t.fg; opacity: 0.78
                 }
             }

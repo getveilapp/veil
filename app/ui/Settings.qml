@@ -74,6 +74,11 @@ Item {
                     detail: "Saved to Pictures/Veil. Originals are never saved."
                     Toggle { checked: veil.saveCopies; onToggled: (on) => veil.setSaveCopies(on) }
                 }
+                Option {
+                    label: "Check for updates"
+                    detail: "Once a day, Veil asks GitHub for the newest version. Nothing about you or your screenshots is sent."
+                    Toggle { checked: veil.checkUpdates; onToggled: (on) => veil.setCheckUpdates(on) }
+                }
             }
 
             Section {

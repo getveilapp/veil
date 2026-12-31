@@ -145,7 +145,14 @@ Item {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
         height: 28
         Rectangle { anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: -8 } height: 1; color: t.line }
-        Text { anchors.verticalCenter: parent.verticalCenter; text: "Veil " + veil.version + "  ·  on-device"; font.family: t.font; font.pixelSize: 11; color: t.faint }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.StyledText; linkColor: t.accentSoft
+            text: "Veil " + veil.version + (veil.updateVersion ? "  ·  <a href=\"u\">" + veil.updateVersion + " is available</a>" : "  ·  on-device")
+            font.family: t.font; font.pixelSize: 11; color: t.faint
+            onLinkActivated: veil.openUpdate()
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.NoButton; cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.ArrowCursor }
+        }
         PillButton { anchors { right: parent.right; verticalCenter: parent.verticalCenter } small: true; kind: "ghost"; text: "Quit"; onClicked: veil.quit() }
     }
 }

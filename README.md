@@ -140,8 +140,9 @@ A real-screenshot benchmark is next on the roadmap. Details in [`app/results/`](
 
 ## Privacy
 
-- **Nothing leaves your computer.** Screenshots, their text and what Veil found are never uploaded. Veil
-  makes no network connections, and the model is bundled, never downloaded.
+- **Nothing leaves your computer.** Screenshots, their text and what Veil found are never uploaded. The
+  model is bundled, never downloaded. The only network request is a daily update check that asks GitHub for
+  the latest version number and sends nothing about you (you can turn it off in Settings).
 - **No account, no analytics, no tracking.**
 - **It listens for your screenshot shortcuts only.** Other keys are ignored and never stored.
 - **Originals are never saved.** Redacted copies are saved only if you turn that on.
